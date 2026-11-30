@@ -1,0 +1,15 @@
+import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {CredentialTypeRegistry,PROFILE_IDS,CredentialService} from '../backend/domain.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const service=new CredentialService();
+const docs=PROFILE_IDS.flatMap(p=>service.list(p,'2026-11-30','2026-11-30'));
+if(CredentialTypeRegistry.length!==20||new Set(docs.map(d=>d.type)).size!==20)throw new Error('Niepełny katalog uprawnień');
+await mkdir(resolve(root,'dist'),{recursive:true});
+await cp(resolve(root,'mockup'),resolve(root,'dist'),{recursive:true});
+await cp(resolve(root,'serwer/i18n'),resolve(root,'dist/i18n'),{recursive:true});
+await writeFile(resolve(root,'dist/_headers'),"/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n");
+const html=await readFile(resolve(root,'dist/index.html'),'utf8');
+for(const script of html.matchAll(/src="([^"?]+\.js)(?:\?[^\"]*)?"/g))await readFile(resolve(root,'dist',script[1]));
+console.log(`Zbudowano frontend: dist/; ${docs.length} dokumentów, 4 profile, 20 typów.`);

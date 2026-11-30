@@ -1,0 +1,17 @@
+# Kopia jako .dev.vars (nie commituj sekretów).
+DATA_MODE=demo
+BIELIK_BASE_URL=
+BIELIK_MODEL=
+BIELIK_API_KEY=
+# Wygeneruj lokalnie: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+SESSION_SECRET=
+BIELIK_DAILY_LIMIT=200
+# Wyłącznie lokalny serwer modelu (nie ustawiaj na Cloudflare):
+ALLOW_LOCAL_BIELIK=false
+# Na Cloudflare skonfiguruj Turnstile i ustaw REQUIRE_TURNSTILE=true.
+REQUIRE_TURNSTILE=false
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+# Opcjonalny głos oryginalnego prototypu, tylko lokalnie i po dodaniu klucza dostawcy:
+ENABLE_LEGACY_VOICE=false
+VOICE_DAILY_LIMIT=100

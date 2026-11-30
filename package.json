@@ -1,0 +1,25 @@
+{
+  "name": "mobywatel-uprawnienia",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "build": "node tools/build.mjs",
+    "build:cloudflare": "npm run build && wrangler deploy --dry-run",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "test:browser": "playwright test",
+    "test:bielik": "node tools/test-bielik.mjs",
+    "test:transport": "node tests/bielik-http-integration.mjs",
+    "configure:cloudflare": "node tools/configure-cloudflare.mjs",
+    "deploy": "node tools/check-deployment.mjs && npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=24.11",
+    "npm": ">=10"
+  }
+}

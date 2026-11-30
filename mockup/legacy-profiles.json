@@ -1,0 +1,320 @@
+{
+  "marta": {
+    "miasto": "Warszawa",
+    "urzad": "Urząd Dzielnicy Mokotów",
+    "skrzynka": [
+      {
+        "id": "US-1",
+        "krotko": "Pismo z Urzędu Skarbowego",
+        "od": "Urząd Skarbowy Warszawa-Mokotów",
+        "temat": "Wezwanie do złożenia wyjaśnień",
+        "doreczono": "2026-10-17",
+        "termin": "2026-10-26",
+        "tresc": "Urząd prosi o udokumentowanie ulgi termomodernizacyjnej z zeznania PIT-37 za 2025 r. (odliczono 32 520 zł) za dom jednorodzinny przy ul. Kwiatowej 12. Wymagane faktury za materiały i usługi.",
+        "przeczytana": true
+      },
+      {
+        "id": "ZUS-1",
+        "od": "ZUS",
+        "temat": "Informacja o stanie konta ubezpieczonego",
+        "doreczono": "2026-09-30",
+        "termin": null,
+        "tresc": "Roczna informacja o zgromadzonych składkach.",
+        "przeczytana": true
+      }
+    ],
+    "naleznosci": [
+      {
+        "id": "POD-NIER-IV",
+        "tytul": "Podatek od nieruchomości, IV rata 2026",
+        "kwota": 210.0,
+        "termin": "2026-11-16",
+        "wierzyciel": "Urząd m.st. Warszawy",
+        "kanal": "eplatnosci",
+        "metody": [
+          "BLIK",
+          "karta",
+          "Apple Pay",
+          "Google Pay"
+        ]
+      }
+    ],
+    "mandaty": [],
+    "punkty": {
+      "punkty": 5,
+      "limit": 24,
+      "wykroczenia": [
+        {
+          "data": "12.05.2026",
+          "opis": "przekroczenie prędkości o 21–25 km/h",
+          "punkty": 5,
+          "wygasaja": "12.05.2027"
+        }
+      ]
+    },
+    "szpital": "Szpital Bielański, Warszawa",
+    "drugi_rodzic": "Tomasz Kowalski",
+    "nazwisko_dziecka": [
+      "Kowalska",
+      "Kowalski"
+    ],
+    "zameldowanie_krotko": "ul. Kwiatowa 12",
+    "usc": "USC Warszawa",
+    "konto": "PL •• 4412",
+    "partnerzy_kdr": [
+      [
+        "PKP Intercity",
+        "rodzice 37% (miesięczny 49%), od 2 osób z KDR dodatkowo 30%"
+      ],
+      [
+        "Pociągi regionalne",
+        "rodzice 37% na bilety jednorazowe, 49% na miesięczne"
+      ],
+      [
+        "Parki narodowe",
+        "wstęp bezpłatny"
+      ],
+      [
+        "Orlen",
+        "8 gr/l, paliwa premium 10 gr/l"
+      ],
+      [
+        "Paszport",
+        "rodzic 70 zł zamiast 140 zł, dzieci 15 lub 35 zł"
+      ],
+      [
+        "Partnerzy w Twoim mieście (Warszawa)",
+        "muzea, baseny, kina: wyszukiwarka na empatia.gov.pl"
+      ]
+    ]
+  },
+  "jan": {
+    "miasto": "Kraków",
+    "urzad": "Urząd Miasta Krakowa, ul. Wielicka 28a",
+    "skrzynka": [
+      {
+        "id": "US-1",
+        "krotko": "Wyjaśnienia VAT dla Urzędu Skarbowego",
+        "od": "Urząd Skarbowy Kraków-Podgórze",
+        "temat": "Wezwanie do złożenia wyjaśnień (czynności sprawdzające, VAT)",
+        "doreczono": "2026-10-16",
+        "termin": "2026-10-28",
+        "tresc": "Urząd prosi o wyjaśnienie, dlaczego w korekcie JPK_V7M za 08.2026 zwiększono podatek naliczony o 4 140 zł z faktury Hurtowni Instal-Mix (KSeF), oraz o dowód zapłaty i protokół dostawy.",
+        "przeczytana": true
+      },
+      {
+        "id": "CEIDG-1",
+        "od": "CEIDG",
+        "temat": "Potwierdzenie zmiany wpisu",
+        "doreczono": "2026-01-19",
+        "termin": null,
+        "tresc": "Zmiana formy opodatkowania na podatek liniowy od 01.2026 wpisana do CEIDG 19.01.2026.",
+        "przeczytana": true
+      }
+    ],
+    "naleznosci": [
+      {
+        "id": "ZUS-1026",
+        "tytul": "Składki społeczne ZUS za 10.2026 (działalność)",
+        "kwota": 1926.76,
+        "termin": "2026-11-20",
+        "wierzyciel": "ZUS, Twój rachunek składkowy",
+        "kanal": "zus",
+        "metody": []
+      },
+      {
+        "id": "POD-NIER-IV",
+        "tytul": "Podatek od nieruchomości, IV rata 2026",
+        "kwota": 186.0,
+        "termin": "2026-11-16",
+        "wierzyciel": "Urząd Miasta Krakowa",
+        "kanal": "przelew",
+        "metody": []
+      }
+    ],
+    "mandaty": [],
+    "punkty": {
+      "punkty": 0,
+      "limit": 24,
+      "wykroczenia": []
+    },
+    "szpital": "Szpital Uniwersytecki, Kraków",
+    "drugi_rodzic": "Agnieszka Wiśniewska",
+    "nazwisko_dziecka": [
+      "Wiśniewska",
+      "Wiśniewski"
+    ],
+    "zameldowanie_krotko": "ul. Wielicka 28 m. 15",
+    "usc": "USC Kraków",
+    "konto": "PL •• 9031",
+    "partnerzy_kdr": [
+      [
+        "PKP Intercity",
+        "rodzice 37% (miesięczny 49%), od 2 osób z KDR dodatkowo 30%"
+      ],
+      [
+        "Pociągi regionalne",
+        "rodzice 37% na bilety jednorazowe, 49% na miesięczne"
+      ],
+      [
+        "Parki narodowe",
+        "wstęp bezpłatny"
+      ],
+      [
+        "Orlen",
+        "8 gr/l, paliwa premium 10 gr/l"
+      ],
+      [
+        "Paszport",
+        "rodzic 70 zł zamiast 140 zł, dzieci 15 lub 35 zł"
+      ],
+      [
+        "Partnerzy w Twoim mieście (Kraków)",
+        "muzea, baseny, kina: wyszukiwarka na empatia.gov.pl"
+      ]
+    ]
+  },
+  "ewa": {
+    "miasto": "Lublin",
+    "urzad": "Urząd Miasta Lublin, ul. Wieniawska 14",
+    "skrzynka": [
+      {
+        "id": "ZUS-2",
+        "od": "ZUS",
+        "temat": "Informacja o stanie konta ubezpieczonego",
+        "doreczono": "2026-10-15",
+        "termin": null,
+        "tresc": "Wiek emerytalny osiągniesz 03.02.2029. Wniosek o emeryturę (EMP) złożysz najwcześniej 30 dni przed tą datą, czyli od 04.01.2029. Kapitał początkowy: 98 700 zł.",
+        "przeczytana": false
+      },
+      {
+        "id": "UM-1",
+        "od": "Urząd Miasta Lublin",
+        "temat": "Decyzja w sprawie podatku od nieruchomości na 2026 r.",
+        "doreczono": "2026-02-10",
+        "termin": null,
+        "tresc": "Podatek na 2026 r.: 656 zł w 4 ratach.",
+        "przeczytana": true
+      }
+    ],
+    "naleznosci": [
+      {
+        "id": "POD-NIER-IV",
+        "tytul": "Podatek od nieruchomości, IV rata 2026",
+        "kwota": 164.0,
+        "termin": "2026-11-16",
+        "wierzyciel": "Urząd Miasta Lublin",
+        "kanal": "eplatnosci",
+        "metody": [
+          "BLIK"
+        ]
+      }
+    ],
+    "mandaty": [],
+    "punkty": {
+      "punkty": 0,
+      "limit": 24,
+      "wykroczenia": []
+    },
+    "szpital": "SPSK nr 1, Lublin",
+    "drugi_rodzic": "Krzysztof Nowak",
+    "nazwisko_dziecka": [
+      "Nowak",
+      "Nowak"
+    ],
+    "zameldowanie_krotko": "ul. Narutowicza 18 m. 3",
+    "usc": "USC Lublin",
+    "konto": "PL •• 2276",
+    "partnerzy_kdr": [
+      [
+        "PKP Intercity",
+        "rodzice 37% (miesięczny 49%), od 2 osób z KDR dodatkowo 30%"
+      ],
+      [
+        "Pociągi regionalne",
+        "rodzice 37% na bilety jednorazowe, 49% na miesięczne"
+      ],
+      [
+        "Parki narodowe",
+        "wstęp bezpłatny"
+      ],
+      [
+        "Orlen",
+        "8 gr/l, paliwa premium 10 gr/l"
+      ],
+      [
+        "Paszport",
+        "rodzic 70 zł zamiast 140 zł, dzieci 15 lub 35 zł"
+      ],
+      [
+        "Partnerzy w Twoim mieście (Lublin)",
+        "muzea, baseny, kina: wyszukiwarka na empatia.gov.pl"
+      ]
+    ]
+  },
+  "kacper": {
+    "miasto": "Gdańsk",
+    "urzad": "Urząd Miejski w Gdańsku, ul. Partyzantów 74",
+    "skrzynka": [
+      {
+        "id": "PG-1",
+        "od": "Politechnika Gdańska",
+        "temat": "Decyzja o przyznaniu stypendium rektora",
+        "doreczono": "2026-10-14",
+        "termin": null,
+        "tresc": "Stypendium rektora na rok akademicki 2026/2027: 1 100 zł miesięcznie, od października 2026.",
+        "przeczytana": false
+      }
+    ],
+    "naleznosci": [
+      {
+        "id": "MK-1029",
+        "tytul": "Mandat karny MK 2026/1 840 212 (prędkość)",
+        "kwota": 200.0,
+        "termin": "2026-10-22",
+        "wierzyciel": "Policja, Pomorski Urząd Wojewódzki",
+        "kanal": "mandat",
+        "metody": []
+      }
+    ],
+    "mandaty": [
+      {
+        "numer": "MK 2026/1 840 212",
+        "kwota": "200 zł",
+        "termin": "22.10.2026",
+        "data": "15.10.2026",
+        "opis": "przekroczenie prędkości o 18 km/h (16–20 km/h), Gdańsk, al. Grunwaldzka",
+        "punkty": 3,
+        "organ": "Komenda Miejska Policji w Gdańsku",
+        "odbiorca": "Pomorski Urząd Wojewódzki",
+        "jak_zaplacic": "przelew według instrukcji z mandatu, 7 dni od wręczenia"
+      }
+    ],
+    "punkty": {
+      "punkty": 3,
+      "limit": 20,
+      "pierwszy_rok_do": "14.01.2027",
+      "limit_potem": 24,
+      "okres_probny": "do 14.01.2028",
+      "wykroczenia": [
+        {
+          "data": "15.10.2026",
+          "opis": "przekroczenie prędkości o 16–20 km/h",
+          "punkty": 3,
+          "wygasaja": "rok po opłaceniu mandatu",
+          "mandat": "MK-1029"
+        }
+      ]
+    },
+    "szpital": "Szpital Kliniczny UCK, Gdańsk",
+    "drugi_rodzic": "",
+    "nazwisko_dziecka": [
+      "Zielińska",
+      "Zieliński"
+    ],
+    "zameldowanie_krotko": "ul. Grunwaldzka 102 m. 7",
+    "usc": "USC Gdańsk",
+    "konto": "PL •• 6610",
+    "partnerzy_kdr": []
+  }
+}

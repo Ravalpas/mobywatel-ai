@@ -1,0 +1,519 @@
+[
+  {
+    "id": "udt",
+    "title": "Przedłużanie zaświadczeń kwalifikacyjnych UDT",
+    "institution": "Urząd Dozoru Technicznego",
+    "types": [
+      "forklift",
+      "platform",
+      "overhead",
+      "crane"
+    ],
+    "keywords": [
+      "udt",
+      "wózki",
+      "wózek",
+      "widłowe",
+      "suwnic",
+      "żuraw",
+      "podest"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.udt.gov.pl/uslugi-udt/dozor-techniczny/kwalifikacje-osob/przedluzanie-okresu-waznosci-zaswiadczen-kwalifikacyjnych",
+    "legalBasis": "Ustawa o dozorze technicznym, art. 23 ust. 2c–2d (przywołane przez UDT)",
+    "excerpt": "Wniosek może złożyć tylko osoba, na którą wydane jest zaświadczenie.",
+    "procedure": [
+      "Sprawdź zakres i termin ważności zaświadczenia.",
+      "Przedłużenie wymaga wniosku do jednostki dozoru, która wydała dokument.",
+      "Wniosek złóż najpóźniej 3 miesiące przed końcem ważności; UDT wskazuje również granicę najwcześniej 2 lata przed końcem.",
+      "Warunkiem jest wykonywanie wskazanych czynności przez co najmniej 3 z ostatnich 5 lat ważności. Po przekroczeniu terminu skontaktuj się z jednostką w sprawie dalszej ścieżki kwalifikacji."
+    ],
+    "requirements": [
+      "Spełnienie warunku praktyki"
+    ],
+    "documents": [
+      "Wniosek o przedłużenie",
+      "Oświadczenie o wykonywaniu czynności"
+    ],
+    "deadlines": [
+      "3 miesiące przed upływem ważności – nie utożsamiaj z 90 dniami"
+    ]
+  },
+  {
+    "id": "energy",
+    "title": "Świadectwa kwalifikacyjne energetyczne",
+    "institution": "Urząd Regulacji Energetyki",
+    "types": [
+      "g1",
+      "g2",
+      "g3"
+    ],
+    "keywords": [
+      "energetycz",
+      "elektrycz",
+      "g1",
+      "g2",
+      "g3",
+      "gazowe",
+      "cieplne"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.ure.gov.pl/pl/urzad/informacje-ogolne/aktualnosci/12599,dok.html",
+    "legalBasis": "Prawo energetyczne – kwalifikacje osób zajmujących się eksploatacją; komunikat URE",
+    "excerpt": "Świadectwa kwalifikacyjne są ważne przez pięć lat",
+    "procedure": [
+      "Sprawdź stanowisko E lub D oraz zakres czynności i urządzeń w świadectwie.",
+      "W sprawie sprawdzenia kwalifikacji i nowego świadectwa skontaktuj się z właściwą komisją kwalifikacyjną.",
+      "Świadectwa są ważne pięć lat. Wydaje je komisja kwalifikacyjna; Prezes URE nie przeprowadza egzaminów ani nie wydaje świadectw."
+    ],
+    "requirements": [
+      "Sprawdzenie kwalifikacji przed komisją"
+    ],
+    "documents": [
+      "Dokumenty zgodne z wymaganiami wybranej komisji – lista niezweryfikowana w tej bazie"
+    ],
+    "deadlines": [
+      "Ważność świadectwa: 5 lat"
+    ]
+  },
+  {
+    "id": "fgas",
+    "title": "Certyfikat F-gazowy dla personelu",
+    "institution": "Urząd Dozoru Technicznego",
+    "types": [
+      "fgas"
+    ],
+    "keywords": [
+      "f-gaz",
+      "fgaz",
+      "chłodnic",
+      "klimatyzac"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.udt.gov.pl/uslugi-udt/szwo-i-f-gazy/o-f-gazach-i-szwo",
+    "legalBasis": "Ustawa o substancjach zubożających warstwę ozonową oraz o niektórych fluorowanych gazach cieplarnianych – komunikat UDT",
+    "excerpt": "Certyfikaty już wydane na podstawie ww. ustawy o SZWO i f-gazach pozostają ważne na zasadach, na których zostały wydane.",
+    "procedure": [
+      "Zweryfikuj zakres swojego certyfikatu personalnego i aktualny komunikat UDT.",
+      "Nie utożsamiaj certyfikatu personelu z certyfikatem przedsiębiorcy.",
+      "Wymagania przejściowe i nowe zakresy czynników sprawdź bezpośrednio w UDT; baza nie określa nowych obowiązków szkoleniowych."
+    ],
+    "requirements": [
+      "Zakres odpowiedni do wykonywanych czynności"
+    ],
+    "documents": [],
+    "deadlines": []
+  },
+  {
+    "id": "drone",
+    "title": "Przedłużanie kompetencji pilota drona",
+    "institution": "Urząd Lotnictwa Cywilnego",
+    "types": [
+      "drone"
+    ],
+    "keywords": [
+      "dron",
+      "pilota",
+      "a1",
+      "a3",
+      "a2",
+      "sts",
+      "lotnictw"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://ulc.gov.pl/drony/informacje-ogolne/przedluzanie-waznosci-kompetencji-pilota",
+    "legalBasis": "Rozporządzenie (UE) 2019/947 – przepisy wskazane przez ULC",
+    "excerpt": "Kompetencje pilota w kategorii otwartej w podkategoriach A1/A3, A2 oraz kompetencja STS w kategorii szczególnej zachowują ważność przez 5 lat.",
+    "procedure": [
+      "Dla A1/A3 ponownie przejdź szkolenie i egzamin online w KSID lub w okresie ważności A1/A3 zalicz egzamin teoretyczny A2.",
+      "Procedury dla A2 i STS są inne. Rejestracja operatora nie zastępuje kompetencji pilota."
+    ],
+    "requirements": [
+      "Ścieżka odpowiednia do podkategorii"
+    ],
+    "documents": [],
+    "deadlines": [
+      "Ważność kompetencji: 5 lat"
+    ]
+  },
+  {
+    "id": "machines",
+    "title": "Książka operatora – aktualizacja i duplikat",
+    "institution": "Łukasiewicz – Warszawski Instytut Technologiczny",
+    "types": [
+      "excavator",
+      "loader"
+    ],
+    "keywords": [
+      "kopark",
+      "ładowark",
+      "maszyn",
+      "książk"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://wit.lukasiewicz.gov.pl/centrum-egzaminowania-operatorow/",
+    "legalBasis": "Regulamin Centrum Egzaminowania Operatorów obowiązujący od 02.01.2026 – procedura instytucji",
+    "excerpt": "Do wniosku należy dołączyć potwierdzenie dokonania opłaty.",
+    "procedure": [
+      "W Centrum Egzaminowania Operatorów dostępne są wnioski o duplikat, aktualizację i wymianę książki operatora.",
+      "Wniosek papierowy podpisz własnoręcznie, elektroniczny podpisem kwalifikowanym albo zaufanym.",
+      "Dołącz potwierdzenie opłaty zgodnie z bieżącym wykazem instytutu."
+    ],
+    "requirements": [
+      "Właściwy formularz i podpis"
+    ],
+    "documents": [
+      "Wniosek – załącznik nr 16 regulaminu",
+      "Potwierdzenie opłaty"
+    ],
+    "deadlines": []
+  },
+  {
+    "id": "sailing",
+    "title": "Uzyskanie patentu żeglarza jachtowego",
+    "institution": "Polski Związek Żeglarski",
+    "types": [
+      "sailing"
+    ],
+    "keywords": [
+      "żeglar",
+      "żaglow",
+      "patent żegl"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://pya.org.pl/polski-zwiazek-zeglarski/page/zeglarz-jachtowy/",
+    "legalBasis": "Rozporządzenie Ministra Sportu i Turystyki z 9 kwietnia 2013 r. w sprawie uprawiania turystyki wodnej – wskazane przez PZŻ",
+    "excerpt": "W celu uzyskania patentu żeglarza jachtowego należy złożyć do Biura PZŻ następujące dokumenty",
+    "procedure": [
+      "Przygotuj wniosek według instrukcji PZŻ.",
+      "Dołącz wymagane zdjęcie, zaświadczenie o zdanym egzaminie i potwierdzenie opłaty.",
+      "Dodatkowe załączniki zależą od sytuacji, w tym małoletności i korzystania ze zniżki. Pełne wymagania sprawdź na stronie PZŻ."
+    ],
+    "requirements": [
+      "Zdany egzamin"
+    ],
+    "documents": [
+      "Wniosek",
+      "Zdjęcie",
+      "Zaświadczenie o zdanym egzaminie",
+      "Potwierdzenie opłaty"
+    ],
+    "deadlines": []
+  },
+  {
+    "id": "motorboat",
+    "title": "Uzyskanie patentu sternika motorowodnego",
+    "institution": "Polski Związek Motorowodny i Narciarstwa Wodnego",
+    "types": [
+      "motorboat"
+    ],
+    "keywords": [
+      "motorowod",
+      "sternik",
+      "motorow"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.motorowodniacy.org/patenty/wydanie_patentu_po_zdanym_egzaminie.html",
+    "legalBasis": "Instrukcja wydawania patentów PZMWiNW; przepisy turystyki wodnej",
+    "excerpt": "WYDANIE PATENTU PO ZDANYM EGZAMINIE",
+    "procedure": [
+      "Wygeneruj i podpisz wniosek o wydanie patentu.",
+      "Dołącz oryginał zaświadczenia o zdanym egzaminie, zdjęcie i dowód opłaty.",
+      "Dla małoletnich potrzebna jest odpowiednia zgoda opiekunów; dokument uprawniający do zniżki dołącz, jeśli korzystasz ze zniżki."
+    ],
+    "requirements": [
+      "Zdany egzamin"
+    ],
+    "documents": [
+      "Wniosek",
+      "Zaświadczenie o egzaminie",
+      "Zdjęcie",
+      "Dowód opłaty"
+    ],
+    "deadlines": []
+  },
+  {
+    "id": "fishing",
+    "title": "Wydawanie kart wędkarskich",
+    "institution": "Urząd m.st. Warszawy – informacja o procedurze lokalnej",
+    "types": [
+      "fishing"
+    ],
+    "keywords": [
+      "wędk",
+      "ryb",
+      "połów"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://warszawa19115.pl/-/wydawanie-kart-wedkarskich",
+    "legalBasis": "Ustawa o rybactwie śródlądowym – podstawa wskazana w karcie usługi",
+    "excerpt": "Pobierz, wydrukuj i wypełnij wniosek",
+    "procedure": [
+      "Złóż wniosek we właściwym urzędzie realizującym zadania starosty.",
+      "Sprawdź wymagane zaświadczenie o egzaminie, zdjęcie i opłatę. Źródło opisuje procedurę Warszawy; w innym powiecie potwierdź sposób złożenia.",
+      "Sama karta nie zastępuje zezwolenia na połów na konkretnej wodzie."
+    ],
+    "requirements": [
+      "Warunki karty usługi właściwego urzędu"
+    ],
+    "documents": [
+      "Wniosek",
+      "Zdjęcie",
+      "Zaświadczenie o egzaminie, jeśli wymagane",
+      "Potwierdzenie opłaty"
+    ],
+    "deadlines": []
+  },
+  {
+    "id": "swimming",
+    "title": "Karta pływacka",
+    "institution": "Miejskie WOPR w Chrzanowie",
+    "types": [
+      "swimming"
+    ],
+    "keywords": [
+      "pływack",
+      "pływan"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://mwopr.pl/karta-plywacka/",
+    "legalBasis": "Informacja organizatora egzaminu; dokument organizacji, nie decyzja administracyjna",
+    "excerpt": "Egzamin odbywa się pod nadzorem ratownika WOPR.",
+    "procedure": [
+      "Skontaktuj się z jednostką WOPR organizującą egzamin na kartę pływacką.",
+      "Karta potwierdza umiejętności pływania. Warunki organizacji i aktualne opłaty potwierdź u organizatora."
+    ],
+    "requirements": [
+      "Sprawdzenie umiejętności przez organizatora"
+    ],
+    "documents": [],
+    "deadlines": []
+  },
+  {
+    "id": "lifeguard",
+    "title": "Wymagania wobec ratownika wodnego",
+    "institution": "Ministerstwo Spraw Wewnętrznych i Administracji",
+    "types": [
+      "lifeguard"
+    ],
+    "keywords": [
+      "ratownik",
+      "ratownictw",
+      "kpp"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.gov.pl/web/mswia/nadzor-nad-ratownictwem-gorskim-i-wodnym",
+    "legalBasis": "Ustawa o bezpieczeństwie osób przebywających na obszarach wodnych – objaśnienia MSWiA",
+    "excerpt": "Nadzór nad Ratownictwem Górskim i Wodnym",
+    "procedure": [
+      "Sprawdź aktualne objaśnienia MSWiA i wymagania ustawowe.",
+      "Sama legitymacja organizacji nie wystarcza do potwierdzenia wszystkich kwalifikacji ratownika wodnego.",
+      "Status szkolenia, pierwszej pomocy i pozostałych wymagań potwierdź u uprawnionego podmiotu."
+    ],
+    "requirements": [
+      "Weryfikacja wszystkich warunków ustawowych – baza nie zawiera kompletnej listy"
+    ],
+    "documents": [],
+    "deadlines": []
+  },
+  {
+    "id": "gun",
+    "title": "Legitymacja posiadacza broni a rejestracja",
+    "institution": "Dziennik Ustaw / ELI",
+    "types": [
+      "gun"
+    ],
+    "keywords": [
+      "broni",
+      "broń",
+      "pozwolenie na bro"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://eli.gov.pl/api/acts/DU/2024/485/text.html",
+    "legalBasis": "Ustawa o broni i amunicji, art. 13 ust. 4; tekst jednolity Dz.U. 2024 poz. 485",
+    "excerpt": "Zarejestrowanie broni wymagającej pozwolenia potwierdza się w legitymacji posiadacza broni albo w świadectwie broni.",
+    "procedure": [
+      "Legitymacja potwierdza rejestrację broni wymagającej pozwolenia.",
+      "W sprawie wpisów, utraty dokumentu lub statusu pozwolenia skontaktuj się z właściwym organem Policji. Ta baza nie zawiera pełnej procedury uzyskania pozwolenia."
+    ],
+    "requirements": [],
+    "documents": [],
+    "deadlines": []
+  },
+  {
+    "id": "hunting",
+    "title": "Członkostwo PZŁ i dokumenty polowania",
+    "institution": "Polski Związek Łowiecki",
+    "types": [
+      "hunting"
+    ],
+    "keywords": [
+      "łowiec",
+      "pzl",
+      "pzł",
+      "polowan",
+      "myśliw"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.pzlow.pl/komunikat-zg-pzl-w-sprawie-upowaznien-do-wykonywania-polowania/",
+    "legalBasis": "Prawo łowieckie – komunikat PZŁ; wymaga sprawdzenia aktualnego brzmienia przed polowaniem",
+    "excerpt": "legitymację członkowską Polskiego Związku Łowieckiego",
+    "procedure": [
+      "Nie utożsamiaj legitymacji członkowskiej ze wszystkimi uprawnieniami do polowania.",
+      "Komunikat PZŁ rozróżnia legitymację, dokument dotyczący broni i upoważnienie do polowania. Bieżące warunki potwierdź w PZŁ i aktualnej ustawie."
+    ],
+    "requirements": [],
+    "documents": [],
+    "deadlines": []
+  },
+  {
+    "id": "diagnostician",
+    "title": "Uzyskanie uprawnień diagnosty",
+    "institution": "Transportowy Dozór Techniczny",
+    "types": [
+      "diagnostician"
+    ],
+    "keywords": [
+      "diagnost",
+      "badania techniczne"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.tdt.gov.pl/zalatw-sprawe/egzaminy-i-kwalifikacje-osob/diagnosci/",
+    "legalBasis": "Prawo o ruchu drogowym, art. 84 ust. 2 – przywołany przez TDT",
+    "excerpt": "Egzamin przeprowadza za opłatą komisja powołana przez Dyrektora Transportowego Dozoru Technicznego.",
+    "procedure": [
+      "Upewnij się u właściwego starosty, że spełniasz wymagania wykształcenia i praktyki.",
+      "Po wymaganym szkoleniu i egzaminie kwalifikacyjnym TDT o uprawnieniu rozstrzyga starosta."
+    ],
+    "requirements": [
+      "Wymagane wykształcenie, praktyka, szkolenie i egzamin"
+    ],
+    "documents": [
+      "Wniosek o dopuszczenie do egzaminu",
+      "Kopia dowodu opłaty"
+    ],
+    "deadlines": []
+  },
+  {
+    "id": "instructor",
+    "title": "Ewidencja instruktorów nauki jazdy",
+    "institution": "Ministerstwo Infrastruktury",
+    "types": [
+      "instructor"
+    ],
+    "keywords": [
+      "instruktor",
+      "nauki jazdy"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.gov.pl/web/infrastruktura/instruktorzy",
+    "legalBasis": "Ustawa o kierujących pojazdami – wymagania instruktorów wskazane przez ministerstwo",
+    "excerpt": "Ewidencję instruktorów prowadzi starosta właściwy ze względu na miejsce ich zamieszkania.",
+    "procedure": [
+      "Sprawdź wymagania dla wybranej kategorii i wpis do ewidencji prowadzonej przez starostę.",
+      "Badania, szkolenie, egzamin i obowiązki instruktora sprawdź w aktualnym opisie ministerstwa; legitymacja nie zastępuje ich weryfikacji."
+    ],
+    "requirements": [
+      "Spełnienie wymagań ustawy o kierujących pojazdami"
+    ],
+    "documents": [],
+    "deadlines": []
+  },
+  {
+    "id": "identity",
+    "title": "Uzyskaj dowód osobisty",
+    "institution": "Gov.pl",
+    "types": [],
+    "keywords": [
+      "dowód osobisty",
+      "dowodu",
+      "tożsamości",
+      "mdowód",
+      "mobywatel"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.gov.pl/web/gov/uzyskaj-dowod-osobisty",
+    "legalBasis": "Ustawa o dowodach osobistych – karta usługi gov.pl",
+    "excerpt": "W dowolnym urzędzie gminy – niezależnie od miejsca zameldowania.",
+    "procedure": [
+      "Sposób złożenia wniosku i wymagane zdjęcie sprawdź w aktualnej karcie usługi.",
+      "Wniosek w urzędzie możesz złożyć niezależnie od miejsca zameldowania. Wydanie dowodu jest bezpłatne."
+    ],
+    "requirements": [],
+    "documents": [
+      "Zdjęcie zgodne z wymaganiami usługi",
+      "Dotychczasowy dowód lub ważny paszport, jeśli posiadasz"
+    ],
+    "deadlines": []
+  },
+  {
+    "id": "driving",
+    "title": "Uzyskaj prawo jazdy",
+    "institution": "Gov.pl",
+    "types": [],
+    "keywords": [
+      "prawo jazdy",
+      "prawa jazdy",
+      "prawem jazdy",
+      "pkk"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.gov.pl/web/gov/uzyskaj-prawo-jazdy",
+    "legalBasis": "Ustawa o kierujących pojazdami – karta usługi gov.pl",
+    "excerpt": "Uzyskaj prawo jazdy",
+    "procedure": [
+      "Wybierz kategorię prawa jazdy. Wymagania zależą od kategorii i sytuacji kandydata.",
+      "Zapoznaj się z oficjalną kartą uzyskania prawa jazdy i procedurą profilu kandydata na kierowcę. Baza nie podaje tabeli minimalnego wieku."
+    ],
+    "requirements": [
+      "Wymagania zależne od kategorii"
+    ],
+    "documents": [],
+    "deadlines": []
+  },
+  {
+    "id": "vehicle",
+    "title": "Zarejestruj pojazd",
+    "institution": "Gov.pl",
+    "types": [],
+    "keywords": [
+      "rejestrac",
+      "zarejestr",
+      "pojazd",
+      "samochód",
+      "samochodu"
+    ],
+    "verifiedOn": "2026-11-30",
+    "verified": true,
+    "url": "https://www.gov.pl/web/gov/zarejestruj-pojazd/",
+    "legalBasis": "Prawo o ruchu drogowym – karta usługi gov.pl",
+    "excerpt": "Zarejestruj pojazd",
+    "procedure": [
+      "Wybierz w oficjalnej karcie usługi wariant odpowiadający pochodzeniu i historii pojazdu.",
+      "Przygotuj wniosek i dokument własności. Pełna lista załączników, terminy i opłaty zależą od wariantu."
+    ],
+    "requirements": [],
+    "documents": [
+      "Wniosek",
+      "Dokument własności",
+      "Pozostałe załączniki zależne od wariantu"
+    ],
+    "deadlines": []
+  }
+]

@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS counters (
+  key TEXT PRIMARY KEY,
+  used INTEGER NOT NULL,
+  expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS demo_signals (
+  id TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  expires INTEGER NOT NULL
+);

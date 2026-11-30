@@ -1,0 +1,11 @@
+.env
+**/agent.log
+**/__pycache__
+node_modules
+dist
+.runtime
+.wrangler
+.dev.vars
+.dev.vars.*
+test-results
+.git
