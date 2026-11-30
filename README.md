@@ -67,6 +67,8 @@ Doradca ma widoczny kontekst wybranego dokumentu. Możesz otworzyć tę kartę z
 
 `npm run build` przygotowuje `dist/`; `build:cloudflare` dodatkowo pakuje Worker przez `wrangler deploy --dry-run` i **niczego nie publikuje**. Wdrożenie i automatyczne aktualizacje z GitHub: [DEPLOYMENT.md](DEPLOYMENT.md).
 
+Docelowy Worker to `mobywatel-uprawnienia-asystent-bielik`, a istniejąca baza `mobywatel-technical` pozostaje pod bindingiem `DB`. `npm run deploy` buduje aplikację i stosuje oczekujące migracje D1 przed publikacją. `npm run migrate:remote` pozwala wykonać same migracje po zalogowaniu do Cloudflare. Sekret `BIELIK_API_KEY` dodaje właściciel ręcznie w panelu Workera; nie jest potrzebny podczas kompilacji ani w GitHub CI.
+
 ## Architektura i ograniczenia
 
 Nowa logika backendu jest współdzielona między lokalnym Node.js i Cloudflare Worker. Jest to adapter do istniejącego prototypu, a nie przepisany frontend. Node uruchamia oryginalny serwer Python na prywatnym porcie dla wcześniejszych usług. Historyczny endpoint agenta przesyłający profil do modelu jest wyłączony; zastępuje go `/api/assistant`. Samo `python serwer/server.py` uruchamia wyłącznie historyczny serwer, **nie cały rozszerzony projekt**.

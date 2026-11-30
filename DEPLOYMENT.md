@@ -1,5 +1,15 @@
 # Uruchomienie i Cloudflare
 
+## Konfiguracja tego projektu
+
+- Worker: `mobywatel-uprawnienia-asystent-bielik`.
+- D1: `mobywatel-technical`, identyfikator `1b027e1a-b445-4376-b093-3428c97e373d`.
+- Binding bazy w kodzie i migracjach: `DB`; binding plików: `ASSETS`.
+- Repozytorium: `https://github.com/Ravalpas/mobywatel-ai`, gałąź produkcyjna `main`, katalog główny `/`.
+- Node.js 24 jest wskazany w `.nvmrc` i używany także przez GitHub CI.
+
+Kontrola dostępu 30.11.2026: Wrangler zgłosił brak uwierzytelnienia. Próba migracji zdalnych zakończyła się błędem autoryzacji przed wykonaniem SQL. Obie migracje zastosowano i sprawdzono lokalnie. Po zalogowaniu możesz wykonać poniższe polecenia albo uruchomić wdrożenie przez Cloudflare Workers Builds.
+
 ## Lokalnie
 
 ```powershell
@@ -42,56 +52,44 @@ Cloudflare obsługuje frontend i backend projektu. Model działa pod skonfigurow
 
 ## Darmowy plan – ograniczenia sprawdzone 30.11.2026
 
-Oficjalne [limity Workers](https://developers.cloudflare.com/workers/platform/limits/) podają dla Free 100 000 żądań/dobę, 10 ms CPU/wywołanie i 128 MB pamięci. [D1 jest dostępne na Free](https://developers.cloudflare.com/d1/reference/faq/), z własnymi limitami odczytów, zapisów i rozmiaru. Czas oczekiwania na zewnętrzny model nie jest trenowaniem ani uruchomieniem modelu w Workerze.
+Oficjalne [limity Workers](https://developers.cloudflare.com/workers/platform/limits/) podają dla Free 100 000 żądań/dobę, 10 ms CPU/wywołanie, 128 MB pamięci, do 20 000 plików statycznych i 25 MiB na plik. [D1 Free](https://developers.cloudflare.com/d1/platform/pricing/) obejmuje 5 mln odczytanych wierszy i 100 000 zapisanych wierszy dziennie oraz 5 GB łącznej przestrzeni konta. Przekroczenie limitów Free blokuje dalsze operacje zgodnie z zasadami Cloudflare.
 
-Mała baza JSON, prosta punktacja i pojedyncze wywołanie HTTP pasują do lekkiego backendu. Lokalna kontrola nie stanowi pomiaru limitu CPU na rzeczywistym planie Free. Przy wdrożeniu sprawdź aktualne limity i metryki. 100 pytań dziennie wymaga też odpowiedniego limitu/tokenów u dostawcy Bielika; hosting nie zapewnia darmowego modelu.
+Konfiguracja korzysta z Workers Assets i D1, dostępnych na Free. Pakowanie sprawdzono: Worker około 74 KiB przed gzip, 61 plików statycznych, największy plik około 518 KiB. Nie wymaga płatnych bindingów ani uruchamiania modelu w pamięci Workera. Indeksy z drugiej migracji ograniczają skanowanie przy wygaszaniu liczników i sygnałów. Czekanie na API modelu nie zużywa czasu CPU; rzeczywisty czas CPU i zużycie D1 trzeba sprawdzić w metrykach po wdrożeniu. Plan konta nie został zmieniony. Dostęp do modelu jest rozliczany osobno od Cloudflare, a limit aplikacji wynosi domyślnie 200 pytań modelowych dziennie.
 
 ## Przygotowanie zasobów na własnym koncie
 
-Poniższe polecenia wykonuje właściciel. W trakcie implementacji nie utworzono zasobów w chmurze i niczego nie opublikowano.
+Projekt wskazuje istniejącą bazę podaną przez właściciela. Migracje dodają dwie tabele techniczne i indeksy przez `IF NOT EXISTS`; nie usuwają tabel ani danych. Nie utworzono nowej bazy w chmurze i nie opublikowano Workera podczas tej aktualizacji.
 
-1. Ustaw konto Cloudflare na Workers Free i zaloguj Wrangler:
+1. Zaloguj Wrangler na konto posiadające wskazaną bazę:
 
    ```powershell
    npx wrangler login
-   npx wrangler d1 create mobywatel-technical
    ```
 
-2. Skopiuj zwrócony UUID bazy (nie klucz API) do konfiguracji:
+2. Sprawdź konfigurację i zastosuj obie migracje na istniejącej bazie:
 
    ```powershell
-   npm run configure:cloudflare -- UUID_BAZY_Z_POPRZEDNIEGO_KROKU
-   npx wrangler d1 migrations apply DB --remote
+   npm run check:deployment
+   npm run migrate:remote
    ```
 
-   `wrangler.jsonc` zawiera początkowo UUID zerowy przeznaczony do lokalnych testów. `npm run deploy` odmówi publikacji, dopóki go nie zastąpisz. Migracje tworzą liczniki i krótkotrwały stan znaku, nie bazę obywateli.
+   Skrypt używa bindingu `DB`, który wskazuje wyłącznie bazę `1b027e1a-b445-4376-b093-3428c97e373d`. `0001_technical.sql` tworzy liczniki i krótkotrwały stan znaku, a `0002_expiry_indexes.sql` dodaje dwa indeksy wygaszania. Są to dane techniczne, nie rekordy obywateli. Kontrola wdrożenia odrzuca brak poprawnego bindingu i sekrety zapisane w `vars`.
 
-   Wykonaj wszystkie migracje, także `0002_expiry_indexes.sql`, dodającą indeksy wygaszania. Przy aktualizacji istniejącego wdrożenia zastosuj ją przed nową wersją Workera, aby czyszczenie stanu technicznego nie skanowało całych tabel.
+   `npm run deploy` także stosuje wszystkie oczekujące migracje przed publikacją. Błąd migracji zatrzymuje wdrożenie. Wrangler zapisuje historię zastosowanych migracji, więc kolejne wdrożenie nie uruchamia ponownie tych samych plików. Lokalny odpowiednik to `npm run migrate:local`.
 
-3. W `wrangler.jsonc` w sekcji `vars` ustaw publiczną konfigurację dostawcy `BIELIK_BASE_URL`, `BIELIK_MODEL`, `TURNSTILE_SITE_KEY`; zachowaj `DATA_MODE=demo`, `REQUIRE_TURNSTILE=true`. Przykład dla powyższego dostawcy:
+3. W panelu tego Workera, **Settings → Variables and Secrets**, dodaj publiczne wartości typu Text:
 
-   ```json
-   "vars": {
-     "DATA_MODE": "demo",
-     "BIELIK_DAILY_LIMIT": "200",
-     "REQUIRE_TURNSTILE": "true",
-     "BIELIK_BASE_URL": "https://api.ark-labs.cloud/api/v1",
-     "BIELIK_MODEL": "arklabsai/Bielik-11B-v3.1-Instruct",
-     "TURNSTILE_SITE_KEY": "WKLEJ_PUBLICZNY_SITEKEY"
-   }
-   ```
+   - `BIELIK_BASE_URL` — adres bazowy API wybranego dostawcy.
+   - `BIELIK_MODEL` — dokładny identyfikator Bielika u dostawcy.
+   - `TURNSTILE_SITE_KEY` — publiczny klucz widgetu Turnstile.
 
-   Nazwa Workera może wymagać dostosowania do konta. Utwórz widget [Turnstile w trybie Managed](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/) i dodaj docelowy hostname, bez `https://` i ścieżki. Jeśli adres poznasz dopiero po wdrożeniu, uzupełnij hostname wtedy; do tego czasu weryfikacja modelowych pytań nie zadziała.
+   Plik Wrangler zachowuje `DATA_MODE=demo`, `BIELIK_DAILY_LIMIT=200` i `REQUIRE_TURNSTILE=true`. Ustawienie `keep_vars=true` chroni publiczne wartości dodane ręcznie w panelu przed usunięciem przy kolejnym wdrożeniu. Utwórz widget [Turnstile w trybie Managed](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/) i dodaj docelowy hostname, bez `https://` i ścieżki. Jeśli adres poznasz dopiero po wdrożeniu, uzupełnij hostname wtedy; do tego czasu weryfikacja modelowych pytań nie zadziała.
 
-4. Do pierwszego wdrożenia przygotuj lokalny plik `.env.cloudflare.json`, zawierający wyłącznie trzy sekrety. Ta nazwa jest wykluczona przez istniejący `.gitignore` (`.env.*`). Wstaw własne wartości:
+4. W tym samym panelu dodaj wartości typu **Secret**:
 
-   ```json
-   {
-     "BIELIK_API_KEY": "WKLEJ_KLUCZ_DOSTAWCY_MODELU",
-     "SESSION_SECRET": "WKLEJ_WYGENEROWANY_LOSOWY_SEKRET",
-     "TURNSTILE_SECRET_KEY": "WKLEJ_SEKRET_TURNSTILE"
-   }
-   ```
+   - `BIELIK_API_KEY` — klucz dostawcy, dodawany ręcznie w Cloudflare zgodnie z ustaleniem.
+   - `SESSION_SECRET` — co najmniej 32 losowe znaki; wymagany do działania sesji dokumentów.
+   - `TURNSTILE_SECRET_KEY` — prywatny klucz widgetu; wymagany do publicznych pytań modelowych.
 
    `SESSION_SECRET` powinien mieć co najmniej 32 losowe znaki; wygeneruj go lokalnie:
 
@@ -99,29 +97,40 @@ Poniższe polecenia wykonuje właściciel. W trakcie implementacji nie utworzono
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
 
-   Klucze modelu i Turnstile weź z kont dostawców. Nie używaj `.dev.vars` jako pliku sekretów wdrożenia: zawiera lokalne ustawienia, w tym `REQUIRE_TURNSTILE=false`. Sekrety trzymaj poza kodem i `vars`. Aplikacja bez konfiguracji ochrony nie wykona płatnego wywołania Bielika.
+   Klucze modelu i Turnstile weź z kont dostawców. Sekrety nie są potrzebne GitHub CI ani kompilacji i pozostają w Cloudflare przy aktualizacji kodu. Nie wpisuj ich do `wrangler.jsonc`, repozytorium ani poleceń budowania. Lokalne pliki `.env*` i `.dev.vars*` są wyłączone z Git i kontekstu Dockera. Aplikacja bez konfiguracji ochrony nie wykona płatnego wywołania Bielika.
 
 5. Sprawdź i opublikuj:
 
    ```powershell
    npm test
    npm run build:cloudflare
-   npm run deploy -- --secrets-file .env.cloudflare.json
+   npm run deploy
    ```
 
-   Końcowe polecenie publikuje Worker i przesyła sekrety razem z kodem przez [obsługiwane przez Cloudflare `--secrets-file`](https://developers.cloudflare.com/workers/configuration/secrets/#upload-secrets-alongside-code). Nie trzeba wcześniej tworzyć pustego Workera. `build:cloudflare` jest wyłącznie próbą pakowania. Nie zastępuje migracji ani dodania sekretów.
+   `deploy` buduje frontend, sprawdza binding, stosuje migracje zdalne i dopiero potem publikuje kod. `build:cloudflare` jest wyłącznie próbą pakowania — bez migracji i publikowania. Przy pierwszym połączeniu przez Workers Builds utwórz Worker pod dokładną nazwą z konfiguracji i dodaj wymagane sekrety w panelu.
 
-   Przy kolejnych aktualizacjach kodu wystarczy `npm run deploy` — istniejące sekrety pozostają w Cloudflare. Do ich zmiany w istniejącym Workerze możesz użyć `npx wrangler secret put NAZWA_SEKRETU` albo panelu Variables and Secrets. `secret put` publikuje nową wersję od razu; nie jest tylko lokalnym zapisem.
+   Do zmiany sekretów istniejącego Workera używaj panelu Variables and Secrets. Dostępne jest też `npx wrangler secret put NAZWA_SEKRETU`; ta komenda publikuje nową wersję od razu.
 
 6. Sprawdź URL zwrócony przez Cloudflare: moduł, cztery osoby, powiadomienia i pomoc Bielika. W panelu dostawcy modelu ustaw limit wydatków. Domyślne 200 pytań modelowych/dobę oznacza do 400 prób HTTP przy błędach 5xx; 429 nie jest ponawiane.
 
 ## Automatyczne aktualizacje z GitHub
 
-Dodaj źródła do własnego repozytorium z zachowaniem `LICENSE`; `.gitignore` wyklucza sekrety. Przed publicznym udostępnieniem uwzględnij wyłączenia licencyjne zdjęć, godła i oznaczeń opisane w README.
+Lokalny katalog jest repozytorium `Ravalpas/mobywatel-ai`, a gałąź `main` jest dostępna na zdalnym GitHubie. Zaktualizowaną konfigurację trzeba wysłać na tę gałąź, aby Workers Builds mogło jej użyć. Połączenie repozytorium z Workers Builds jest ustawieniem konta Cloudflare, nie pliku Wrangler; bez logowania nie potwierdzono go ani nie zmieniono.
 
-W Cloudflare wybierz Workers & Pages → istniejący Worker → Settings / Builds → połączenie repozytorium GitHub. Ustaw katalog główny na ten projekt, polecenie budowania `npm ci && npm run build`, wdrożenie `npm run deploy`. Nazwa Workera w panelu musi odpowiadać `name` w pliku Wrangler. Nadaj integracji wymagane uprawnienia do wybranego repozytorium. Podstawą jest oficjalna [konfiguracja Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
+W Cloudflare wybierz **Workers & Pages → mobywatel-uprawnienia-asystent-bielik → Settings → Builds → Connect** i połącz GitHub. Ustaw:
 
-Sekrety skonfiguruj jako runtime secrets Workera. Nie potrzebują ich kompilacja ani testy jednostkowe. Kolejne commity na skonfigurowanej gałęzi uruchomią kompilację i wdrożenie. Zmiany schematu D1 wymagają osobnego zastosowania migracji. Workflow `.github/workflows/ci.yml` wykonuje testy i próbę pakowania, bez publikowania i bez sekretów Cloudflare.
+| Pole | Wartość |
+|---|---|
+| Repozytorium | `Ravalpas/mobywatel-ai` |
+| Gałąź produkcyjna | `main` |
+| Root directory | `/` — katalog z `package.json` i `wrangler.jsonc` |
+| Build command | `npm ci && npm test && npm run test:transport` |
+| Deploy command | `npm run deploy` |
+| Node.js | 24, wskazany przez `.nvmrc` |
+
+Nazwa Workera w panelu musi odpowiadać `name` w pliku Wrangler. Token używany przez Workers Builds musi pozwalać na wdrożenie Workera oraz edycję wskazanej bazy: **Account → D1 → Edit**. Bez uprawnień D1 migracja zatrzyma wdrożenie. Zasady konfiguracji opisują oficjalne [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) i [obraz budowania](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/).
+
+Sekrety modelu, sesji i Turnstile ustaw jako runtime secrets Workera, a nie Build variables. Kolejne commity na `main` uruchomią testy, kompilację, oczekujące migracje i wdrożenie. Nie trzeba przekazywać klucza Bielika do GitHuba. Workflow `.github/workflows/ci.yml` niezależnie wykonuje kontrolę konfiguracji, testy i próbę pakowania; publikacją zajmuje się połączone Cloudflare Workers Builds.
 
 ## Test lokalnego Workera
 
@@ -136,4 +145,4 @@ To emulator lokalny, nie wdrożenie. Dla testów przeglądarkowych można ustawi
 
 ## Ograniczenia wdrożenia
 
-Nowe dokumenty i Bielik mają wspólną logikę w obu środowiskach. Adapter znaku i słowników działa w Workerze. Dawne usługi audio OpenAI/ElevenLabs pozostają w Pythonie lokalnym, nie w Cloudflare. Żadne konto nie zostało połączone z GitHub/Cloudflare podczas tej realizacji. Nie zmieniano płatnego planu ani nie tworzono płatnych usług.
+Nowe dokumenty i Bielik mają wspólną logikę w obu środowiskach. Adapter znaku i słowników działa w Workerze. Dawne usługi audio OpenAI/ElevenLabs pozostają w Pythonie lokalnym, nie w Cloudflare. Zdalne migracje, plan konta i połączenie Workers Builds pozostają niezweryfikowane bez uwierzytelnienia Cloudflare. Nie zmieniano planu ani nie tworzono płatnych usług.

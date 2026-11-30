@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 **/agent.log
 **/__pycache__
 node_modules

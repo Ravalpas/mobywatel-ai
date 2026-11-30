@@ -4,7 +4,7 @@
 
 | Weryfikacja | Rzeczywisty wynik |
 |---|---|
-| `npm test` | **229/229**, bez pominiętych i nieudanych testów |
+| `npm test` | **233/233**, bez pominiętych i nieudanych testów |
 | Reprezentatywne przypadki asystenta | **136** przypadków w powyższym zestawie: 22 dokumenty × 4 pytania oraz 48 pytań ogólnych, o prywatność, inne osoby, sekrety i obejście ograniczeń |
 | `npx playwright test` na lokalnym Node | **49/49**, ostatni pełny przebieg 99,3 s |
 | Pełne testy UI na lokalnym Workerze | **49/49**, 98,8 s; ten sam aktualny zestaw, z 22 dokumentami |
@@ -16,12 +16,20 @@
 | `npm run build` | Poprawny katalog `dist/`, 22 dokumenty, 20 typów, 4 profile |
 | `npm run build:cloudflare` | Poprawny `wrangler deploy --dry-run`; Worker 74,27 KiB przed gzip, 22,20 KiB gzip, 61 plików statycznych |
 | `npx wrangler d1 migrations apply DB --local` | Zastosowano `0001_technical.sql` i `0002_expiry_indexes.sql` w lokalnej D1; żadnej migracji zdalnej |
+| Konfiguracja Cloudflare po zmianie nazwy i D1 | Poprawny `check:deployment` i dry-run; zachowano `DB` oraz `ASSETS`; obie migracje zadziałały lokalnie dla nowego identyfikatora |
+| HTTP Workera z bazą `1b027e1a-b445-4376-b093-3428c97e373d` | **17/17** kontroli lokalnych; potwierdzono obie tabele i oba indeksy |
+| Migracje zdalne | **Niewykonane**: Wrangler nie jest uwierzytelniony; próba `npm run migrate:remote` zakończyła się błędem autoryzacji przed wykonaniem SQL |
+| GitHub | Gałąź `main` repozytorium `Ravalpas/mobywatel-ai` dostępna; konfiguracja CI i skrypt wdrożenia przygotowane. Nie potwierdzono połączenia Workers Builds bez dostępu do konta Cloudflare |
 | `python -m compileall -q serwer tools/export_legacy.py` | Poprawna kompilacja składniowa |
 | Kontrola składni zmienionych skryptów JavaScript | Bez błędów |
 | Instalacja zależności npm | Zakończona; audyt instalacyjny zgłosił 0 podatności |
 | `npm run test:bielik` | **Pominięto rzeczywistą integrację**: brak adresu, modelu i klucza; 0 połączeń API |
 
 ## Zakres potwierdzony
+
+Konfiguracja docelowa: Worker `mobywatel-uprawnienia-asystent-bielik`, baza `mobywatel-technical`, ID `1b027e1a-b445-4376-b093-3428c97e373d`. Binding `DB` i binding plików `ASSETS` zachowano. `keep_vars=true` chroni publiczne ustawienia dodane ręcznie w panelu, a sekrety pozostają w Cloudflare. Skrypt publikacji stosuje migracje przed wdrożeniem; błąd migracji przerywa kolejne polecenia. Cztery nowe testy sprawdzają wybór bindingu niezależnie od kolejności, zachowanie innych baz, brak nadpisania konfiguracji bez `DB` i odrzucanie sekretów w `vars` oraz lokalnych ustawień ochrony.
+
+Sprawdzono używane usługi i rozmiary względem limitów Workers Free: około 74 KiB Workera, 61 plików, największy około 518 KiB; używane są Assets i D1, bez płatnych bindingów. Nie sprawdzono planu konta ani rzeczywistego czasu CPU i wykorzystania limitów D1, ponieważ Wrangler nie ma aktywnego logowania. Żadnego klucza API nie dodano do kodu; Git śledzi jedynie pliki `.env.example` i `.dev.vars.example`. Wzorce rozpoznawanych tokenów nie zostały znalezione w śledzonych plikach. Rozszerzono też wykluczenia sekretów w kontekście Dockera.
 
 Ponowny przegląd uprościł interfejs. Start aplikacji bez wybranego profilu pokazuje cztery osoby; dopiero wybór otwiera ich dokumenty i tworzy sesję. Doradca ma jedno wejście w polu na dole pulpitu, a jego nazwa jest widoczna w nagłówku rozmowy. Powiadomienia i szczegóły dokumentów nie uruchamiają czatu. Filtr „Ważność i status” pozwala wybrać konkretny stan. Na ekranach roboczych usunięto dodatkowy baner; informacja o przykładowych profilach pozostaje na ekranie wyboru.
 
@@ -74,3 +82,5 @@ Pierwsze przebiegi przed poprawkami zawierały błędy. Wyniki w tabeli dotyczą
 - Kompletnych procedur i wszystkich wyjątków prawnych dla każdego uprawnienia. Baza ma wskazane, sprawdzone źródła i ograniczony zakres; aplikacja nie aktualizuje przepisów na żywo.
 
 Aktualne lokalne wyniki znajdują się w ignorowanym katalogu `.runtime/`: `layout-unit.txt`, `layout-browser-report.json`, `layout-worker-report.json`, `layout-gap-report.json`, `layout-build.txt`, `layout-before.txt` i `layout-after.txt`. Zrzuty oraz pomiary są w `.runtime/layouts/` i `.runtime/responsive/`. Sprawdzono aktualne 22 dokumenty i wszystkie cztery profile na obu backendach. Poprzednie kontrole niezmienionego transportu modelu zachowano w `simplify-transport.txt`, `simplify-http-node.txt` i `simplify-http-worker.txt`. Pliki te nie są wymagane do budowania; niniejszy raport zachowuje wyniki w dokumentacji projektu.
+
+Po zmianie konfiguracji hostingu wyniki zachowano w `.runtime/cloudflare-config-unit.txt`, `cloudflare-config-build.txt`, `cloudflare-config-http.txt`, `cloudflare-config-transport.txt`, `cloudflare-local-migrations.txt`, `cloudflare-local-schema.json`, `cloudflare-remote-migrations.txt`, `cloudflare-access.txt` i `github-main-check.txt`. Pełnego zestawu UI nie powtarzano po zmianie konfiguracji hostingu, ponieważ frontend pozostał bez zmian.

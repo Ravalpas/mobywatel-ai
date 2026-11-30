@@ -1,11 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mobywatel-uprawnienia-demo",
+  "name": "mobywatel-uprawnienia-asystent-bielik",
   "main": "backend/worker.mjs",
   "compatibility_date": "2026-11-30",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none" },
   "rules": [{ "type": "Text", "globs": ["**/*.txt"], "fallthrough": true }],
+  "keep_vars": true,
   "vars": { "DATA_MODE": "demo", "BIELIK_DAILY_LIMIT": "200", "REQUIRE_TURNSTILE": "true" },
   "observability": { "enabled": false },
-  "d1_databases": [{ "binding": "DB", "database_name": "mobywatel-technical", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "mobywatel-technical", "database_id": "1b027e1a-b445-4376-b093-3428c97e373d", "migrations_dir": "migrations" }]
 }
