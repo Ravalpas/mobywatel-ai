@@ -17,7 +17,7 @@ Rola jest wyłącznie informacyjna: wyjaśnianie wymagań, terminów i procedur.
 
 Prompt: `backend/bielik-prompt.txt`. Provider: `BielikService`. Brak konfiguracji, błędna odpowiedź, limit albo awaria dają podpisane informacje lokalne, nigdy udawaną odpowiedź modelu.
 
-Limit domyślny: 200 pytań wymagających modelu na dobę w Europe/Warsaw, 30 wszystkich żądań doradcy/min oraz osobno 6 pytań modelowych/min na techniczny identyfikator klienta. Pytania lokalne i pierwsze żądanie uruchamiające Turnstile nie zużywają tych 6 wywołań modelowych. Jedno pytanie może oznaczać dwa połączenia przy błędzie 5xx: ustaw też limity wydatków i tokenów u dostawcy. `BIELIK_DAILY_LIMIT` jest konfigurowalny. Test z symulowanym API potwierdza obsługę 100 pytań modelowych dziennie.
+Limit domyślny: 200 pytań wymagających modelu na dobę w Europe/Warsaw, 30 wszystkich żądań doradcy/min oraz osobno 6 pytań modelowych/min na techniczny identyfikator klienta. Pytania lokalne i pierwsze żądanie uruchamiające Turnstile nie zużywają tych 6 wywołań modelowych. Jedno pytanie może oznaczać dwa połączenia przy błędzie 5xx: ustaw też limity wydatków i tokenów u dostawcy. `BIELIK_DAILY_LIMIT` pozwala obniżyć limit, ale backend nie dopuści więcej niż 200 pytań modelowych dziennie. Regresje sprawdzają także próbę podniesienia konfiguracji ponad 200.
 
 Pole `contextId` odpowiedzi opisuje faktycznie wybrany kontekst. UI pokazuje go nad rozmową i umożliwia wyczyszczenie; jawnie wskazany nowy temat wygrywa z wcześniejszą kartą. Zakres, wydawca, numer i indywidualne daty są udzielane lokalnie. Ogólne pytanie o załączniki proponuje wybór dokumentu, zamiast listować posiadane dokumenty.
 
@@ -25,4 +25,4 @@ Przy błędzie sieci UI pozwala ponowić pytanie. Kolejne pytanie wpisane podcza
 
 Nie przesyła się nazw, PESEL, adresów, numerów dokumentów, zdjęć, danych medycznych, stanu całej aplikacji ani indywidualnych dat. Profil i jego terminy są prezentowane lokalnie przez aplikację.
 
-Ograniczenia: klasyfikacja jest regułowa, a kanonizacja zmniejsza szczegółowość pytań. Nie jest to uniwersalny model rozumienia intencji. Cytat i poprawne ID nie dowodzą automatycznie, że każda fraza modelu wynika ze źródła. Potrzebna jest ocena jakości odpowiedzi na rzeczywistym Bieliku po konfiguracji dostawcy. W tej sesji nie było klucza ani adresu modelu, więc nie wykonano płatnych wywołań.
+Ograniczenia: klasyfikacja jest regułowa, a kanonizacja zmniejsza szczegółowość pytań. Nie jest to uniwersalny model rozumienia intencji. Cytat i poprawne ID nie dowodzą automatycznie, że każda fraza modelu wynika ze źródła. Jakość poszczególnych odpowiedzi nadal wymaga oceny na podstawie źródeł. Po naprawie adaptera Workerd potwierdzono rzeczywistą odpowiedź Bielika 3.1 na produkcji: HTTP 200, finish_reason stop i zaakceptowana treść wyświetlona w aplikacji, potwierdzona przez właściciela. Szczegóły dowodu i przyczyn awarii opisuje DEPLOYMENT.md.
