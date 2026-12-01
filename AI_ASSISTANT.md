@@ -12,8 +12,8 @@ Rola jest wyłącznie informacyjna: wyjaśnianie wymagań, terminów i procedur.
 4. Pobranie powiązanych wpisów wiedzy. Brak odpowiednich materiałów jest zgłaszany użytkownikowi.
 5. Utworzenie kanonicznego pytania z zamkniętego zestawu intencji i tytułów źródeł. **Surowe pytanie nie jest wysyłane modelowi**, również gdy zawiera nierozpoznane dane osobowe.
 6. Weryfikacja Turnstile w konfiguracji publicznej i atomowa rezerwacja limitu kosztów.
-7. Jedno żądanie Chat Completions; maksymalnie drugie przy HTTP 5xx. Bez ponawiania 429. Timeout 20 sekund na próbę, do 800 tokenów odpowiedzi domyślnie, najwyżej 1200. Kontekst źródeł ograniczony do 14 tys. znaków, najwyżej 3 źródła, bez historii rozmowy (limit historii wysyłanej: 0).
-8. Walidacja JSON, tabeli, tekstów i dozwolonych identyfikatorów źródeł. Linki pochodzą tylko z backendu. UI używa kontrolowanych komponentów i escapowania tekstu.
+7. Jedno żądanie Chat Completions; maksymalnie drugie przy HTTP 5xx. Bez ponawiania 429, błędu walidacji i timeoutu. Maksymalnie 32 s na próbę i 42 s łącznie. Domyślnie 600 tokenów odpowiedzi, najwyżej 1200. Kontekst źródeł ograniczony do 14 tys. znaków, najwyżej 3 źródła, bez historii rozmowy (limit historii wysyłanej: 0). Wysyłane są tylko `model`, `messages`, `max_tokens`; brak `response_format`, `temperature`, `reasoning_effort` i `enable_thinking`.
+8. ARK domyślnie odpowiada zwykłym tekstem (`BIELIK_RESPONSE_MODE=text`). Aplikacja dołącza przekazane modelowi materiały, sprawdza tekst, obietnice działania, sekrety i nieznane adresy. Opcjonalny kontrakt `json` nadal sprawdza pola, tabele i ID źródeł; brak opcjonalnych list oznacza puste listy. Nie prezentuje się treści rozumowania, odpowiedzi uciętej limitem ani wywołań narzędzi. UI escapuje tekst i korzysta z kontrolowanych komponentów.
 
 Prompt: `backend/bielik-prompt.txt`. Provider: `BielikService`. Brak konfiguracji, błędna odpowiedź, limit albo awaria dają podpisane informacje lokalne, nigdy udawaną odpowiedź modelu.
 

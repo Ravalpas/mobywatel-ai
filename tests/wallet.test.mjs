@@ -49,6 +49,8 @@ test('pytanie uzupełniające o odnowienie dowodu zachowuje właściwą procedur
  const decision=localDecision('Jak odnowić?',all('ewa'),'ewa-wallet-dowod');
  assert.deepEqual(decision.sources.map(s=>s.id),['identity']);assert.equal(decision.resolvedCredentialId,'ewa-wallet-dowod');
  assert.ok(!decision.canonical.includes('2026-12-05'));assert.ok(!decision.canonical.includes('AXK'));assert.ok(!decision.canonical.includes('Ewa'));
+ const general=localDecision('Jak uzyskać prawo jazdy kategorii B?',all('ewa'),'ewa-gun');
+ assert.equal(general.resolvedCredentialId,null);assert.deepEqual(general.sources.map(s=>s.id),['driving']);
 });
 test('OC i badanie techniczne są odrębnymi terminami i nie oznaczają kwalifikacji diagnosty',()=>{
  const oc=localDecision('Kiedy kończy się OC mojego auta?',all('ewa')).response;

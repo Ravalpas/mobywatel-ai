@@ -12,7 +12,7 @@ Projekt jest demonstracją. Nie przeszedł audytu bezpieczeństwa dla administra
 - Sekrety wyłącznie w backendzie / Cloudflare Secrets. Frontend dostaje tylko publiczny site key Turnstile.
 - Adres dostawcy pochodzi z konfiguracji administratora; brak fetchowania adresów podanych przez użytkownika, odmowa przekierowań i niedozwolonych schematów. Wyjątek HTTP dotyczy wyłącznie jawnie dopuszczonego localhost w środowisku lokalnym.
 - Surowe pytania, dane profilu, numery i indywidualne daty nie trafiają do modelu. Reprezentacja kanoniczna usuwa również dane, których regułowy detektor nie rozpoznał.
-- JSON i źródła modelu są sprawdzane. Tekst, listy i tabele są escapowane; nie renderuje się HTML modelu.
+- Tekst modelu jest sprawdzany, a w opcjonalnym trybie JSON także struktura i ID źródeł. W trybie tekstowym źródła dołącza backend z materiałów przekazanych modelowi. Tekst, listy i tabele są escapowane; nie renderuje się HTML ani treści rozumowania modelu.
 - CSP, `nosniff`, brak osadzania w ramkach, ograniczenie referera, kontrola uprawnień przeglądarki.
 - Nowa historia, przypięcia i odczyt przypomnień tylko w pamięci. Przełączenie osoby przeładowuje aplikację. Techniczne identyfikatory limitów to HMAC adresu IP i dnia; nie zapisuje się surowego IP ani rozmów w licznikach.
 - Log oryginalnego Pythona ograniczono do metadanych; historyczny agent wysyłający profil jest niedostępny przez HTTP.

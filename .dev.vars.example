@@ -2,6 +2,8 @@
 DATA_MODE=demo
 BIELIK_BASE_URL=
 BIELIK_MODEL=
+BIELIK_RESPONSE_MODE=text
+BIELIK_MAX_TOKENS=600
 BIELIK_API_KEY=
 # Wygeneruj lokalnie: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 SESSION_SECRET=

@@ -6,7 +6,7 @@
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none" },
   "rules": [{ "type": "Text", "globs": ["**/*.txt"], "fallthrough": true }],
   "keep_vars": true,
-  "vars": { "DATA_MODE": "demo", "BIELIK_DAILY_LIMIT": "200", "REQUIRE_TURNSTILE": "true" },
+  "vars": { "DATA_MODE": "demo", "BIELIK_DAILY_LIMIT": "200", "REQUIRE_TURNSTILE": "true", "BIELIK_BASE_URL": "https://api.ark-labs.cloud/api/v1", "BIELIK_MODEL": "arklabsai/Bielik-11B-v3.1-Instruct", "BIELIK_RESPONSE_MODE": "text", "BIELIK_MAX_TOKENS": "600" },
   "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": false } },
   "d1_databases": [{ "binding": "DB", "database_name": "mobywatel-technical", "database_id": "1b027e1a-b445-4376-b093-3428c97e373d", "migrations_dir": "migrations" }]
 }

@@ -27,7 +27,7 @@ BIELIK_MODEL=
 BIELIK_API_KEY=
 ```
 
-`BIELIK_BASE_URL` to rzeczywisty adres bazowy API zgodnego z OpenAI Chat Completions, zwykle kończący się `/v1`, bez `/chat/completions`. `BIELIK_MODEL` musi identyfikować Bielika u dostawcy. Preferowany Bielik 11B v3.1 Instruct lub nowszy zgodny model. Aplikacja nie wybiera innego modelu przy awarii. Dla lokalnego serwera modelu na localhost ustaw `ALLOW_LOCAL_BIELIK=true`. Na Cloudflare używaj HTTPS.
+Produkcja korzysta z `https://api.ark-labs.cloud/api/v1` i modelu `arklabsai/Bielik-11B-v3.1-Instruct`, zapisanych jako publiczne ustawienia we Wranglerze. `BIELIK_API_KEY` pozostaje istniejącym sekretem Cloudflare. Backend przyjmuje także pełny adres `/chat/completions` i nie dopisuje go drugi raz. ARK generuje zwykły tekst (`BIELIK_RESPONSE_MODE=text`); aplikacja dołącza materiały źródłowe. Dostępny pozostaje opcjonalny kontrakt `json` dla zgodnych integracji. Aplikacja nie wybiera innego modelu przy awarii. Dla lokalnego serwera modelu na localhost ustaw `ALLOW_LOCAL_BIELIK=true`. Na Cloudflare używaj HTTPS.
 
 Nie przekazuj klucza agentowi ani nie dodawaj go do repozytorium. Pliki `.env`, `.dev.vars`, logi i stan lokalny są ignorowane przez Git. Lokalnie klucz podpisywania sesji jest generowany przy starcie, jeśli nie ustawiono `SESSION_SECRET`.
 

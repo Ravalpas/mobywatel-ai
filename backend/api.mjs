@@ -3,11 +3,12 @@ import {BielikService,localDecision,fallback,knowledgeRepository} from './assist
 import {json,boundedJson,signSession,readSession,actorHash} from './security.mjs';
 import {verifyTurnstile,widgetDiagnostic} from './turnstile.mjs';
 import {WalletDocumentService} from './domain.mjs';
+import {BIELIK_RELEASE,bielikFailureCode} from './bielik-client.mjs';
 
 export function createApi({env,prompt,limiter,legacy,fetcher=fetch,legacyVoiceAvailable=false,logger=console}) {
   const credentials=new CredentialService(new CredentialRepository(env.DATA_MODE||'demo'));
   const wallet=new WalletDocumentService(env.DATA_MODE||'demo');
-  const bielik=new BielikService(env,prompt,fetcher);
+  const bielik=new BielikService(env,prompt,fetcher,logger);
   return async function handle(request,ip='local') {
     const u=new URL(request.url),p=u.pathname;
     if(!p.startsWith('/api/'))return null;
@@ -23,7 +24,7 @@ export function createApi({env,prompt,limiter,legacy,fetcher=fetch,legacyVoiceAv
       }
       if(!['GET','POST'].includes(request.method))return json({error:'Niedozwolona metoda.'},405,{'Allow':'GET, POST'});
       const voice=Boolean(typeof legacyVoiceAvailable==='function'?legacyVoiceAvailable():legacyVoiceAvailable)&&env.ENABLE_LEGACY_VOICE==='true'&&env.REQUIRE_TURNSTILE!=='true'&&Boolean(env.OPENAI_API_KEY||env.ELEVENLABS_API_KEY);
-      if(p==='/api/health')return json({agent:false,provider:'bielik',bielik:bielik.configured(),dataMode:env.DATA_MODE||'demo',stt:voice,tts:voice,turnstileSiteKey:env.TURNSTILE_SITE_KEY?.trim()||null});
+      if(p==='/api/health')return json({agent:false,provider:'bielik',bielik:bielik.configured(),bielikConfiguration:bielik.configuration(),dataMode:env.DATA_MODE||'demo',stt:voice,tts:voice,turnstileSiteKey:env.TURNSTILE_SITE_KEY?.trim()||null});
       if(!env.SESSION_SECRET||env.SESSION_SECRET.length<32)return json({error:'Nie można teraz rozpocząć bezpiecznej sesji. Spróbuj ponownie później.'},503);
       const day=warsawDay(),actor=await actorHash(ip,env.SESSION_SECRET,day);
       const rate=async (name,max,period=60000)=>{
@@ -83,8 +84,9 @@ export function createApi({env,prompt,limiter,legacy,fetcher=fetch,legacyVoiceAv
           // Rezerwacja pokrywa maksymalnie dwie próby HTTP na pytanie. Aktualizacja atomowa w SQLite/D1.
           const daily=Math.max(1,Math.min(200,Math.trunc(Number(env.BIELIK_DAILY_LIMIT)||200)));
           if(!await limiter.reserve(`model:${day}`,daily,Date.now()+172800000))return answer(fallback(decision.sources,'Wykorzystano dzienny limit pytań do Doradcy Bielika.'),429,{'Retry-After':'3600'});
-          try{return answer(await bielik.answer(decision));}
-          catch(e){return answer(fallback(decision.sources,e.status===429?'Doradca Bielik otrzymał zbyt wiele pytań. Spróbuj ponownie później.':'Doradca Bielik jest chwilowo niedostępny lub odpowiedź wymaga weryfikacji.'));}
+          const requestId=crypto.randomUUID();
+          try{return answer({...await bielik.answer(decision,{requestId}),requestId,modelStatus:'accepted',assistantVersion:BIELIK_RELEASE});}
+          catch(e){return answer({...fallback(decision.sources,e.status===429?'Doradca Bielik otrzymał zbyt wiele pytań. Spróbuj ponownie później.':'Doradca Bielik jest chwilowo niedostępny lub odpowiedź wymaga weryfikacji.'),requestId,modelStatus:'failed',failureCode:bielikFailureCode(e),assistantVersion:BIELIK_RELEASE});}
         }
         return json({error:'Niedozwolona metoda.'},405);
       }

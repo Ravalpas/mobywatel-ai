@@ -186,6 +186,44 @@ Adapter `mockup/wallet-dates.js` odczytuje bezwzględne daty z pól oryginalnych
 
 Poprawka z 01.12.2026 usuwa stały tekst „za 48 dni” przy dowodzie Ewy ważnym do 05.12.2026. Dla 01.12.2026 poprawny wynik to 4 dni, a 06.12.2026 dokument jest już po terminie. Przeszło 245 testów logiki, API, bezpieczeństwa i wspólnych dat oraz budowanie frontendu. Dodano regresje przeglądarkowe zgodności spraw z odpowiedzią i otwierania dowodu z tabeli; ich końcowe uruchomienie zatrzymał limit automatycznej weryfikacji uprawnień środowiska. Nowa poprawka portfela nie została jeszcze opublikowana.
 
-## Pozostałe ograniczenia środowiska
+## ARK Cloud i rzeczywista odpowiedź Bielika 3.1
+
+Potwierdzona przyczyna natychmiastowych błędów transportu na Cloudflare: stary adapter wywoływał globalne `fetch` jako metodę `BielikService` i ustawiał `redirect: error`. Rzeczywisty silnik Workerd odrzuca pierwszy wzorzec jako `Illegal invocation`, a drugą opcję komunikatem, że obsługiwane są tylko `follow` i `manual`. Oba błędy powstają przed odpowiedzią HTTP i nie występowały w teście PowerShell ani w testach z podmienionym fetch. Klient zachowuje teraz globalnego odbiorcę przez `fetcher.bind(globalThis)`, używa `redirect: manual` i jawnie odrzuca 3xx, bez przekazywania klucza pod adres przekierowania.
+
+`npm run test:worker-transport` uruchamia rzeczywisty Workerd, odtwarza oba stare błędy i sprawdza poprawiony klient z kontrolowanym transportem wychodzącym. Ten test jest częścią GitHub CI i uzupełnia testy Node oraz przeglądarki; nie stanowi sam w sobie dowodu rzeczywistej odpowiedzi modelu.
+
+Konfiguracja produkcyjna wskazuje nadal ten sam Worker i D1. Publiczne wartości `BIELIK_BASE_URL=https://api.ark-labs.cloud/api/v1`, `BIELIK_MODEL=arklabsai/Bielik-11B-v3.1-Instruct`, `BIELIK_RESPONSE_MODE=text` i `BIELIK_MAX_TOKENS=600` są zapisane we Wranglerze. `BIELIK_API_KEY`, `SESSION_SECRET` i `TURNSTILE_SECRET_KEY` pozostają istniejącymi sekretami. `keep_vars=true` zachowuje pozostałe publiczne wartości z panelu. Limit modelu pozostaje atomowo egzekwowany przez D1 i wynosi maksymalnie 200 pytań/dobę.
+
+Porównanie z udanym, niezależnym testem PowerShell właściciela:
+
+| Element | Udany PowerShell | Poprzedni backend | Aktualny backend |
+| --- | --- | --- | --- |
+| Endpoint | `/api/v1/chat/completions` | Zawsze dopisywał `/chat/completions`, również do pełnego adresu. | Rozpoznaje adres bazowy i pełny endpoint; normalizuje ARK bez duplikatów. |
+| Model | Bielik 11B v3.1 | Wartość z panelu, przejściowo 3.0. | Jawnie 3.1; inny model zgłoszony w odpowiedzi jest odrzucany. |
+| Nagłówki | Bearer i JSON | Bearer i JSON | Bearer i JSON; białe znaki wokół konfiguracji są usuwane. |
+| Parametry | `model`, `messages`, `max_tokens: 200` | Te same pola oraz `temperature: 0.1`, domyślnie 800 tokenów. | Wyłącznie `model`, `messages`, `max_tokens`; 600 tokenów dla krótkiego opisu procedury, najwyżej 1200. |
+| Format treści | Zwykła odpowiedź | Prompt wymagał ścisłego obiektu JSON z polami aplikacji. | Zwykły tekst, materiały dołącza aplikacja. Opcjonalny tryb JSON nadal jest dostępny. |
+| Odczyt | `choices[0].message.content` | To samo poprawne pole. | To samo pole; osobne rozpoznanie pustej treści, rozumowania, ucięcia i wywołań narzędzi. |
+| Oczekiwanie | Krótki test | 20 s/próbę. | 32 s/próbę, 42 s łącznie; najwyżej druga próba po HTTP 5xx. |
+
+Nie dodajemy `response_format`, `reasoning_effort`, `enable_thinking` ani parametrów narzędzi. [Dokumentacja ARK](https://www.ark-labs.cloud/developers/docs/quickstart/) potwierdza endpoint i pole odpowiedzi; [karta Bielika 3.1](https://huggingface.co/speakleash/Bielik-11B-v3.1-Instruct) opisuje domyślne wyłączenie rozumowania. Nie wolno traktować `reasoning` jako odpowiedzi użytkowej. Pełny, początkowy blok `think` może zostać pominięty, ale bez końcowej treści wynik jest odrzucany. W trybie JSON opcjonalne `steps` i `followUps` mogą nie występować; nieznane źródła i uszkodzony JSON pozostają błędem.
+
+`/api/health` zwraca `bielikConfiguration`: wersję integracji, obecność konfiguracji, poprawność endpointu, informację o docelowym modelu, tryb odpowiedzi i limit tokenów. Nie wykonuje pytania do modelu. Samo `bielik: true` nadal nie oznacza potwierdzonego połączenia.
+
+W logach Workera filtruj `event: assistant_bielik` i konkretny `requestId`. Etapy to `request`, `http`, `completion`, `validation`, `complete`; logi zawierają czas od rozpoczęcia, status HTTP, numer próby, znany kod błędu dostawcy i znany parametr, powód zakończenia, liczbę znaków oraz zgodność modelu. Nie zawierają pytań, odpowiedzi, rozumowania, nagłówków autoryzacji, tokenów ani wartości sekretów. Treść błędu dostawcy także nie jest logowana. Odrzucenie ma konkretny `reason`, np. `provider_http`, `provider_timeout`, `provider_reasoning_only`, `provider_missing_content`, `provider_truncated`, `provider_model_mismatch`, `response_invalid_json`, `response_invalid_sources`, `response_action_promise` lub `response_secret`.
+
+Odpowiedź awaryjna zawiera diagnostycznie `modelStatus: failed`, `failureCode` i `requestId`; nie jest oznaczana jako odpowiedź modelu. Za potwierdzenie sukcesu uznajemy odpowiedź z `origin: bielik`, `modelStatus: accepted`, `modelVerified: true`, `providerModel: arklabsai/Bielik-11B-v3.1-Instruct` i zgodnym `requestId` w logu `complete / accepted`, a także jej wyświetlenie w interfejsie.
+
+Po zalogowaniu Wranglera i wdrożeniu uruchom `npm run test:production`. Skrypt otwiera rzeczywistą aplikację produkcyjną, wybiera Martę i zadaje „Jak odnowić świadectwo G1?”. Jeśli Turnstile tego wymaga, ukończ wyzwanie ręcznie w otwartym oknie. Skrypt nie podmienia żadnej odpowiedzi, nie omija weryfikacji i wykonuje rzeczywiste pytanie do modelu. Zapisuje wyłącznie dowód z metadanymi w ignorowanym `.runtime/bielik-production-proof.json` i zrzut rozmowy po sukcesie. Skrypt nie potrzebuje lokalnej kopii klucza ARK. Alternatywnie wykonaj to pytanie w zwykłej przeglądarce, a w F12 → Network → `POST /api/assistant` → Response sprawdź wymienione pola. Nie kopiuj nagłówków żądania ani tokenów.
+
+Jeśli Turnstile nie akceptuje przeglądarki sterowanej testem, nie wyłączaj ochrony ani nie używaj kluczy testowych w produkcji. Wykonaj pytanie w swojej zwykłej przeglądarce. Taki przebieg można potwierdzić przez odpowiedź interfejsu i zgodny `requestId` w rzeczywistych logach `assistant_bielik`.
+
+## Potwierdzenie naprawy produkcyjnej — 01.12.2026
+
+Rzeczywiste pytanie o odnowienie świadectwa G1, zadane przez właściciela w zwykłej przeglądarce, przeszło Turnstile i zostało obsłużone przez ARK Cloud. Logi produkcyjne potwierdziły HTTP 200, zgodność modelu Bielik 11B v3.1, `finish_reason: stop`, 786 znaków odpowiedzi i czas 8667 ms. Etap `complete` zakończył się `accepted`, a właściciel potwierdził wyświetlenie treści pod nagłówkiem „Odpowiedź na podstawie źródeł”. Identyfikator tej próby: `28bd4d7c-2fd6-40d4-b169-13c6772b0675`. Nie był to wynik symulowanego API ani odpowiedź zapasowa.
+
+Dodatkowo poprawiono klasyfikację pytania „Gdzie odebrać legitymację studencką?”. Zachowuje ono teraz intencję odbioru i korzysta z oficjalnych materiałów MNiSW oraz PG. Zasady odbioru na PG pozostają przykładem dotyczącym wyłącznie tej uczelni; bez wskazania uczelni pytanie przekazane modelowi wymaga doprecyzowania i odróżnienia karty ELS od dokumentu mobilnego.
+
+## Pozostałe ograniczenia wdrożeniowe
 
 Nowe dokumenty i Bielik mają wspólną logikę w obu środowiskach. Adapter znaku i słowników działa w Workerze. Dawne usługi audio OpenAI/ElevenLabs pozostają w Pythonie lokalnym, nie w Cloudflare. Zdalne migracje, plan konta i połączenie Workers Builds pozostają niezweryfikowane bez uwierzytelnienia Cloudflare. Nie zmieniano planu ani nie tworzono płatnych usług.

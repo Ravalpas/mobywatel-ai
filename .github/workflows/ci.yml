@@ -17,6 +17,7 @@ jobs:
       - run: npm run check:deployment
       - run: npm test
       - run: npm run test:transport
+      - run: npm run test:worker-transport
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run build:cloudflare

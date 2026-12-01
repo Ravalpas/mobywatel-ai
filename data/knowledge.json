@@ -515,5 +515,44 @@
       "Pozostałe załączniki zależne od wariantu"
     ],
     "deadlines": []
+  },
+  {
+    "id": "student",
+    "title": "Odbiór elektronicznej legitymacji studenckiej — przykład Politechniki Gdańskiej",
+    "institution": "Politechnika Gdańska",
+    "types": ["student"],
+    "keywords": ["legitymacja studencka", "legitymację studencką", "legitymacji studenckiej", "dziekanat", "Politechnika Gdańska"],
+    "verifiedOn": "2026-12-01",
+    "verified": true,
+    "url": "https://pg.edu.pl/studia/organizacja-studiow/wsparcie-dla-studenta/elektroniczna-legitymacja-studencka",
+    "legalBasis": "Oficjalna instrukcja Politechniki Gdańskiej dotycząca ELS; zasady tej uczelni",
+    "excerpt": "Gotową legitymację odbierasz w dziekanacie na swoim wydziale.",
+    "procedure": [
+      "Miejsce i sposób odbioru ustala uczelnia. Ustal, o jaką uczelnię i kartę ELS czy dokument mobilny chodzi.",
+      "Na Politechnice Gdańskiej status wniosku sprawdzisz w Moja PG; gotową kartę ELS odbiera się w dziekanacie swojego wydziału.",
+      "Nie przenoś zasad Politechniki Gdańskiej na inną uczelnię. Jeśli chodzi o inną uczelnię, sprawdź jej oficjalną instrukcję lub skontaktuj się z jej dziekanatem."
+    ],
+    "requirements": ["Materiał dotyczący odbioru karty opisuje wyłącznie Politechnikę Gdańską; bez wskazania uczelni nie można potwierdzić konkretnego punktu odbioru."],
+    "documents": [],
+    "deadlines": []
+  },
+  {
+    "id": "student-mobile",
+    "title": "Legitymacja studencka w aplikacji mObywatel — informacja ministerstwa",
+    "institution": "Ministerstwo Nauki i Szkolnictwa Wyższego",
+    "types": ["student"],
+    "keywords": ["mLegitymacja studencka", "legitymacja studencka", "dokument mobilny"],
+    "verifiedOn": "2026-12-01",
+    "verified": true,
+    "url": "https://www.gov.pl/web/nauka/informacja-dotyczaca-zmiany-sposobu-wydawania-legitymacji-studenckich",
+    "legalBasis": "Komunikat MNiSW z 5 września 2025 r. dotyczący art. 74 ust. 4b Prawa o szkolnictwie wyższym i nauce",
+    "excerpt": "mLegitymacje studenckie w postaci dokumentu mobilnego",
+    "procedure": [
+      "Wydanie dokumentu studenckiego obsługuje uczelnia; sprawdź jej aktualną instrukcję udostępnienia mLegitymacji.",
+      "Dokument mobilny jest obsługiwany w aplikacji mObywatel. Nie utożsamiaj jego udostępnienia z fizycznym odbiorem karty ELS."
+    ],
+    "requirements": [],
+    "documents": [],
+    "deadlines": []
   }
 ]
