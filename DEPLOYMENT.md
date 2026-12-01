@@ -143,6 +143,49 @@ npx wrangler dev --local --port 8792
 
 To emulator lokalny, nie wdrożenie. Dla testów przeglądarkowych można ustawić `TEST_BASE_URL=http://127.0.0.1:8792`.
 
-## Ograniczenia wdrożenia
+## Diagnostyka Doradcy Bielik i Turnstile
+
+Kontrola produkcji 01.12.2026 odtworzyła dokładny problem: `/api/assistant` odpowiadał `403` z kodem `turnstile_required` na pierwsze żądanie bez tokenu. Dotychczasowy interfejs celowo dopiero wtedy uruchamiał widget. Skrypt Turnstile ładował się poprawnie, ale widget zwracał **`400020` — nieprawidłowy publiczny Site Key**. Token nie powstawał; drugie żądanie z tokenem i wywołanie Siteverify nie następowały. Sam `content-length` nie wystarcza do ustalenia przyczyny; potwierdzono ją obserwacją żądania i kodu widgetu w przeglądarce. Znaczenie kodu opisuje [Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/).
+
+Właściciel powinien skopiować pełny, publiczny **Site Key** z istniejącego widgetu Cloudflare Turnstile do `TURNSTILE_SITE_KEY` w ustawieniach Workera. Nie należy go odtwarzać ręcznie ani zmieniać wielkości liter. Hostname widgetu musi obejmować `mobywatel-uprawnienia-asystent-bielik.rafgra123.workers.dev`, bez protokołu i ścieżki. Istniejący `TURNSTILE_SECRET_KEY` musi należeć do tego widgetu; poprawka nie zmienia żadnego sekretu. Klucz publiczny jest pobierany w czasie działania, więc jego zmiana w panelu nie wymaga wpisywania wartości do repozytorium.
+
+Ponowny odczyt 01.12.2026 potwierdził zmianę publicznej wartości w produkcji przez właściciela. W kolejnym teście nie wystąpił błąd `400020`; widget pozostawał oczekujący w przeglądarce automatycznej. Taki wynik nie potwierdza jeszcze odpowiedzi modelu w produkcji — wyzwanie należy ukończyć w zwykłej przeglądarce.
+
+Nowy przepływ:
+
+1. `POST /api/assistant/prepare` otrzymuje `question` i opcjonalne `credentialId`, z `X-Demo-Session` i poprawnym Origin. Odpowiada lokalnie na pytania o dane i terminy; dla pytania wymagającego modelu zwraca `verificationRequired` i publiczne `turnstileSiteKey`. Nie wywołuje Siteverify ani modelu i nie rezerwuje limitu modelu.
+2. Frontend ładuje oficjalne `api.js?render=explicit`, czeka na gotowość SDK i renderuje nowy widget z `action: assistant`. Skrypt ma jawne `async=false`, ponieważ rzeczywiste SDK odrzuca `ready()` dla skryptów ładowanych z async/defer, a skrypty tworzone dynamicznie są domyślnie asynchroniczne. Nie przechowuje tokenów pomiędzy pytaniami. Usuwa widget po zakończeniu, błędzie lub wygaśnięciu.
+3. Dopiero callback z tokenem pozwala wykonać `POST /api/assistant` z `question`, opcjonalnym `credentialId` i **`turnstileToken`**. Backend przekazuje ten token jako **`response`**, a sekret jako **`secret`**, do oficjalnego Siteverify. Sprawdza `success === true`, zgodność hostname i `action === assistant`; czas oczekiwania wynosi maksymalnie 7 s.
+4. Po `turnstile_required` lub `turnstile_invalid` interfejs może wykonać dokładnie jedno automatyczne ponowienie z nowym widgetem i nowym tokenem. Nie ponawia żądania z wykorzystanym tokenem. Awaria usługi nie otwiera dostępu do modelu; dostępne pozostają lokalne informacje i źródła. [Tokeny Cloudflare są jednorazowe i ważne przez 300 sekund](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+
+W **Worker → Observability → Logs** filtruj wpisy po `event: assistant_turnstile`. Zawierają losowy `requestId`, etap i przyczynę; nie zawierają pytań, IP, danych profili, tokenów ani sekretów. Raport widgetu trafia przez uwierzytelniony `POST /api/assistant/verification`, przyjmujący wyłącznie pole `code`, z limitem 10 raportów/minutę na aktora. Jest to informacja diagnostyczna zgłoszona przez przeglądarkę, a nie potwierdzenie przejścia weryfikacji.
+
+| Przyczyna w logu | Znaczenie |
+| --- | --- |
+| `widget_invalid_sitekey` | Widget odrzucił publiczny klucz, np. kodem `400020`. |
+| `widget_hostname_not_allowed` | Domena nie jest dozwolona w konfiguracji widgetu. |
+| `widget_script_unavailable` | Skrypt jest zablokowany, niedostępny lub nie zdążył się wczytać. |
+| `token_missing`, `token_invalid` | Żądanie nie zawiera poprawnego pola `turnstileToken`. |
+| `siteverify_rejected` | Siteverify odrzuciło token; lista `errorCodes` zawiera wyłącznie znane kody Cloudflare, np. `timeout-or-duplicate` lub `invalid-input-secret`. |
+| `hostname_mismatch`, `action_mismatch` | Token wystawiono dla innej domeny albo akcji. |
+| `siteverify_http_error`, `siteverify_network_error`, `siteverify_timeout`, `siteverify_invalid_response` | Niedostępność lub nieprawidłowa odpowiedź Siteverify. |
+| `site_key_missing`, `secret_missing` | Brak wymaganej konfiguracji ochrony. |
+| `origin_mismatch` | Żądanie przyszło z innego pochodzenia. |
+
+Konfiguracja zapisuje własne logi diagnostyczne, z wyłączonymi automatycznymi logami wywołań. [Cloudflare Observability Free od 01.12.2026](https://developers.cloudflare.com/observability/pricing/) obejmuje 0,5 GB danych dziennie i 7 dni przechowywania; po osiągnięciu puli przestaje przyjmować nowe logi. Poprawka nie dodaje płatnych bindingów i nie wymaga migracji D1. Zabezpieczenie pozostaje obowiązkowe, a globalny limit wywołań modelu wynosi maksymalnie **200 pytań dziennie** (ustawienie niższe jest respektowane). Sam preflight, diagnostyka i odpowiedzi lokalne nie zużywają tej puli.
+
+GitHub CI uruchamia testy jednostkowe, transportowe, przeglądarkowe (w tym cykl życia tokenów) i pakowanie Workera. Po aktualizacji `main` wdrażanie pozostaje zgodne z istniejącą integracją Workers Builds. Sekrety pozostają w Cloudflare; `keep_vars: true` zachowuje publiczne wartości z panelu. Po wdrożeniu sprawdź w narzędziach sieciowych: `prepare` → widget → `/api/assistant` z `turnstileToken` → odpowiedź. Brak `400020` i poprawna odpowiedź modelu potwierdzą również konfigurację istniejącego widgetu i sekretu.
+
+Walidacja poprawki 01.12.2026: 251 testów jednostkowych, 59 testów przeglądarkowych na lokalnym Workerze z D1, po 21 kontroli HTTP na Node i Workerze oraz 7 scenariuszy transportu modelu — wszystkie zakończone poprawnie. Rzeczywisty skrypt Cloudflare wygenerował token przy oficjalnym kluczu testowym; frontend wysłał jedno żądanie z tokenem i usunął widget, bez błędów CSP. Rzeczywiste Siteverify zwróciło oczekiwane wyniki dla oficjalnych danych testowych: sukces, odrzucenie i `timeout-or-duplicate`. Te testy nie używały sekretów konta ani nie zastępowały ustawień produkcyjnych. Pakowanie `wrangler deploy --dry-run` zakończyło się poprawnie: 61 plików statycznych, Worker 78,17 KiB (23,17 KiB gzip). Nowa wersja kodu wymaga wysłania do GitHuba i wdrożenia przez istniejący Workers Builds.
+
+## Wspólne terminy portfela i doradcy
+
+Pytanie o wygasające **dokumenty** obejmuje dokumenty głównego portfela, OC i badania pojazdów oraz dodatkowe uprawnienia. Pytanie wyłącznie o **uprawnienia** zachowuje ich zakres i liczby 5–8. Podstawowe dokumenty są zwracane osobno jako `walletDocuments`; nie zwiększają liczby dodatkowych uprawnień. Terminy i dane profilu nadal oblicza backend lokalnie, bez wywoływania modelu.
+
+Adapter `mockup/wallet-dates.js` odczytuje bezwzględne daty z pól oryginalnych dokumentów w `mockup/osoby.js` i oblicza etykiety względem dnia w Europe/Warsaw. Ten sam adapter tworzy przez `tools/sync-wallet.mjs` plik `data/demo-wallet.json` dla Workera. Synchronizacja następuje przy uruchomieniu `npm run dev` i budowaniu; nie przepisuj dat ręcznie do wygenerowanego JSON. Nieznana data końca ważności pozostaje nieznana — np. koniec okresu próbnego prawa jazdy nie staje się datą wygaśnięcia dokumentu.
+
+Poprawka z 01.12.2026 usuwa stały tekst „za 48 dni” przy dowodzie Ewy ważnym do 05.12.2026. Dla 01.12.2026 poprawny wynik to 4 dni, a 06.12.2026 dokument jest już po terminie. Przeszło 245 testów logiki, API, bezpieczeństwa i wspólnych dat oraz budowanie frontendu. Dodano regresje przeglądarkowe zgodności spraw z odpowiedzią i otwierania dowodu z tabeli; ich końcowe uruchomienie zatrzymał limit automatycznej weryfikacji uprawnień środowiska. Nowa poprawka portfela nie została jeszcze opublikowana.
+
+## Pozostałe ograniczenia środowiska
 
 Nowe dokumenty i Bielik mają wspólną logikę w obu środowiskach. Adapter znaku i słowników działa w Workerze. Dawne usługi audio OpenAI/ElevenLabs pozostają w Pythonie lokalnym, nie w Cloudflare. Zdalne migracje, plan konta i połączenie Workers Builds pozostają niezweryfikowane bez uwierzytelnienia Cloudflare. Nie zmieniano planu ani nie tworzono płatnych usług.

@@ -2,6 +2,8 @@ import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {CredentialTypeRegistry,PROFILE_IDS,CredentialService} from '../backend/domain.mjs';
+import {syncWalletFixtures} from './sync-wallet.mjs';
+await syncWalletFixtures();
 const root=fileURLToPath(new URL('../',import.meta.url));
 const service=new CredentialService();
 const docs=PROFILE_IDS.flatMap(p=>service.list(p,'2026-11-30','2026-11-30'));

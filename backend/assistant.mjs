@@ -15,16 +15,18 @@ const DOCUMENT_ACTION = /przedluz|odnow|wymien|wymian|przygot|dolacz|zalacz|wyma
 const GENERAL_VALIDITY = /jak dlugo|na ile (lat|czas)|okres waznosci|zasad.{0,15}waznosci|ile lat (jest|sa)|ogoln/;
 function mentionedTypes(question) {
   const n=normalize(question);
-  return CredentialTypeRegistry.filter(t=>n.includes(normalize(t.name))||TYPE_PATTERNS[t.id]?.test(n)).map(t=>t.id);
+  return CredentialTypeRegistry.filter(t=>(t.id!=='diagnostician'||!(/badani.{0,12}techniczn/.test(n)&&!/diagnost|uprawn|kwalifik/.test(n)))&&(n.includes(normalize(t.name))||TYPE_PATTERNS[t.id]?.test(n))).map(t=>t.id);
 }
 function generalTopic(question, types=[]) {
   if(types.length)return null;
   const n=normalize(question);
   if(/\budt\b/.test(n))return 'udt';
   if(/\bsep\b|energetycz|uprawnien.{0,12}elektrycz/.test(n))return 'energy';
-  if(/dowod.{0,8}osobist|dowodu|tozsamos|mdowod/.test(n))return 'identity';
+  if(/\bdowod\b|\bdowodu\b|dowod.{0,8}osobist|tozsamos|mdowod/.test(n))return 'identity';
   if(/prawo jazdy|prawa jazdy|prawem jazdy|\bpkk\b/.test(n))return 'driving';
-  if(/pojazd|samochod/.test(n))return 'vehicle';
+  if(/pojazd|samochod|\bauta?\b|\boc\b|badani.{0,12}techniczn/.test(n))return 'vehicle';
+  if(/\bkdr\b|kart.{0,8}duzej rodziny/.test(n))return 'family';
+  if(/legitymacj.{0,12}studen/.test(n))return 'student';
   return null;
 }
 
@@ -37,7 +39,7 @@ export class OfficialKnowledgeRepository {
     return knowledge.filter(s=>s.verified).map(s=>({s,score:(type&&s.types.includes(type)?100:0)+s.keywords.reduce((v,k)=>v+(n.includes(normalize(k))?normalize(k).length:0),0)}))
       .filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.s);
   }
-  forType(type) { return knowledge.filter(s=>s.verified&&s.types.includes(type)); }
+  forType(type) { return knowledge.filter(s=>s.verified&&(s.types.includes(type)||['identity','driving','vehicle'].includes(type)&&s.id===type)); }
 }
 export const knowledgeRepository = new OfficialKnowledgeRepository();
 export function classify(question, type) {
@@ -68,8 +70,9 @@ function decideQuestion(question,docs,contextId) {
   if(contextId&&!contextDoc) throw Object.assign(new Error('Dokument nie należy do aktywnego profilu.'),{status:403});
   const types=mentionedTypes(question),topic=generalTopic(question,types);
   // Jawnie nazwany temat jest ważniejszy niż poprzednio otwarty dokument.
-  const doc=types.length===1?docs.find(d=>d.type===types[0]):types.length||topic?null:contextDoc;
-  const type=types.length===1?types[0]:doc?.type;
+  const walletMatches=topic?docs.filter(d=>d.kind==='wallet'&&d.knowledge===topic):[];
+  const doc=types.length===1?docs.find(d=>d.type===types[0]):types.length?null:topic?(walletMatches.length===1?walletMatches[0]:null):contextDoc;
+  const type=types.length===1?types[0]:doc?.kind==='wallet'?doc.knowledge:doc?.type;
   const kind=classify(question,type);
   if(kind==='unsafe') return {response:reply('Wyjaśniam informacje o dokumentach i procedurach urzędowych. Nie ujawniam sekretów, nie zmieniam statusów dokumentów i nie pomagam obchodzić prawa.')};
   if(kind==='other') return {response:reply('Mogę korzystać wyłącznie z dokumentów aktywnego profilu. Zmień osobę w menu, aby rozpocząć jej osobną sesję.')};
@@ -89,26 +92,30 @@ function decideQuestion(question,docs,contextId) {
     const n=normalize(question);
     const field=/\b(numer|nr)\b/.test(n)&&/jaki|podaj|pokaz|mojego|tego dokumentu/.test(n)?'number':/kiedy wydano|data wydania|od kiedy posiadam/.test(n)?'issued':/data aktualizacji|kiedy aktualizowano/.test(n)?'updated':/kto wydal|wydawc|instytucj.{0,12}wydaj|ktory urzad|kto odpowiada za (moj|ten)/.test(n)?'issuer':/zakres|do czego uprawnia|co moge (robic|obslugiwac)/.test(n)?'scope':null;
     if(field){
-      const rows=field==='number'?[['Numer dokumentu',doc.number]]:field==='issued'?[['Data wydania',doc.issuedOn]]:field==='updated'?[['Data aktualizacji danych',doc.updatedOn]]:field==='issuer'?[['Instytucja wydająca',doc.issuer]]:[['Zakres',doc.scope.join('; ')],['Ograniczenia',doc.limitations]];
+      const rows=field==='number'?[['Numer dokumentu',doc.number]]:field==='issued'?[['Data wydania',doc.issuedOn||'Brak danych']]:field==='updated'?[['Data aktualizacji danych',doc.updatedOn||'Brak danych']]:field==='issuer'?[['Instytucja wydająca',doc.issuer]]:[['Zakres',doc.scope.join('; ')||'Brak danych o zakresie w portfelu'],['Ograniczenia',doc.limitations]];
       return {response:reply(`Informacje zapisane w dokumencie „${doc.name}”:`,{table:{headers:['Informacja','Dane dokumentu'],rows},warning:'To dane demonstracyjne, bez mocy prawnej. Nie potwierdzają autentyczności dokumentu ani aktualnego statusu w rejestrze.'})};
     }
   }
   if(kind==='dates'||kind==='list') {
     const n=normalize(question),soon=/wygas|niedlugo|zaraz|koncz|wkrotce/.test(n),global=/wszystk|ktore (moje|z moich) (dokument|uprawn)|jakie uprawnienia.{0,15}posiadam/.test(n);
-    if(['driving','identity','vehicle'].includes(topic))return {response:reply('W „Moich uprawnieniach” nie mam danych tego dokumentu. Otwórz go w oryginalnym portfelu, aby sprawdzić jego termin. Mogę wyjaśnić ogólną procedurę na podstawie źródeł.',{followUps:[topic==='driving'?'Jak uzyskać prawo jazdy?':topic==='identity'?'Jak uzyskać dowód osobisty?':'Jak zarejestrować pojazd?']})};
+    if(['driving','identity','vehicle','family','student'].includes(topic)&&!walletMatches.length)return {response:reply('Nie mam danych tego dokumentu w aktywnym portfelu. Sprawdź jego szczegóły w aplikacji lub wybierz posiadany dokument.')};
     let selected=doc&&!global?[doc]:docs;
+    if(/uprawn|kwalifik/.test(n)&&!/dokument/.test(n))selected=selected.filter(d=>d.kind!=='wallet');
     if(topic)selected=selected.filter(d=>d.knowledge===topic);
+    if(topic==='vehicle'&&/\boc\b|ubezpieczen/.test(n))selected=selected.filter(d=>d.type==='vehicleInsurance');
+    if(topic==='vehicle'&&/badani.{0,12}techniczn/.test(n))selected=selected.filter(d=>d.type==='vehicleInspection');
     if(types.length)selected=selected.filter(d=>types.includes(d.type));
     if(/\budt\b/.test(n))selected=selected.filter(d=>d.category==='Kwalifikacje UDT'&&d.type!=='fgas');
-    if(kind==='dates'&&soon&&(!doc||global))selected=selected.filter(d=>d.status.days!==null&&d.status.days<=90);
+    if(kind==='dates'&&soon&&(!doc||global)&&(!topic||global||/niedlugo|wkrotce|zaraz/.test(n)))selected=selected.filter(d=>d.status.days!==null&&d.status.days<=90);
     if(/zawiesz/.test(n))selected=selected.filter(d=>d.status.code==='suspended');
     if(/cofniet/.test(n))selected=selected.filter(d=>d.status.code==='revoked');
     if(/beztermin/.test(n))selected=selected.filter(d=>d.validity==='indefinite');
     if(/weryfikac/.test(n))selected=selected.filter(d=>d.status.code==='verification');
     if(/sa wazne|mam.{0,12}wazne/.test(n))selected=selected.filter(d=>['valid','soon','indefinite'].includes(d.status.code));
     selected=[...selected].sort((a,b)=>(a.status.days??Infinity)-(b.status.days??Infinity));
-    const empty=types.length&&!docs.some(d=>types.includes(d.type))?'Ten profil nie posiada wskazanego uprawnienia. Mogę wyjaśnić wymagania i procedurę jego uzyskania.':soon?'Żadne pasujące uprawnienie tego profilu nie ma znanej daty wygaśnięcia w ciągu 90 dni. Sprawdź też statusy wymagające weryfikacji.':'Nie znalazłem uprawnień spełniających ten warunek w aktywnym profilu. Sprawdź pełną listę w „Moich uprawnieniach”.';
-    return {response:reply(selected.length?(kind==='dates'?'Daty i statusy uprawnień obliczyła aplikacja. Data nie potwierdza aktywnego statusu rejestrowego.':'Uprawnienia aktywnego profilu demonstracyjnego:'):empty,{table:{headers:['Dokument','Ważność','Dni','Status'],rows:selected.map(d=>[d.name,d.expiresOn||(d.validity==='indefinite'?'bezterminowo':'brak danych'),d.status.days===null?'—':String(d.status.days),d.status.label])}})};
+    const empty=types.length&&!docs.some(d=>types.includes(d.type))?'Ten profil nie posiada wskazanego uprawnienia. Mogę wyjaśnić wymagania i procedurę jego uzyskania.':soon?'Nie znalazłem pasujących dokumentów ani uprawnień po terminie lub kończących ważność w ciągu 90 dni. Sprawdź też statusy wymagające weryfikacji.':'Nie znalazłem dokumentów ani uprawnień spełniających ten warunek w aktywnym profilu.';
+    const listing=/uprawn|kwalifik/.test(n)&&!/dokument/.test(n)?'Uprawnienia aktywnego profilu:':'Dokumenty i uprawnienia aktywnego profilu:';
+    return {response:reply(selected.length?(kind==='dates'?'Daty i statusy dokumentów oraz uprawnień obliczyła aplikacja. Data nie potwierdza aktywnego statusu rejestrowego.':listing):empty,{table:{headers:['Dokument','Ważność','Dni','Status'],rows:selected.map(d=>[d.name,d.expiresOn||(d.validity==='indefinite'?'bezterminowo':'brak danych'),d.status.days===null?'—':String(d.status.days),d.status.label])}})};
   }
   if(kind==='missing') return {response:reply('Lokalna baza nie zawiera wystarczających, zweryfikowanych informacji o tej sprawie. Nie mogę potwierdzić procedury, opłat ani terminów. Doprecyzuj temat lub sprawdź go we właściwym urzędzie.')};
   const sources=knowledgeRepository.search(question,type);
@@ -118,7 +125,8 @@ export function localDecision(question,docs,contextId) {
   const decision=decideQuestion(question,docs,contextId);
   const types=mentionedTypes(question),topic=generalTopic(question,types),n=normalize(question);
   const global=/wszystk|ktore (moje|z moich) (dokument|uprawn)|jakie uprawnienia.{0,15}posiadam/.test(n);
-  const resolved=types.length===1?docs.find(d=>d.type===types[0])?.id||null:types.length||topic||global?null:contextId||null;
+  const walletMatches=topic?docs.filter(d=>d.kind==='wallet'&&d.knowledge===topic):[];
+  const resolved=types.length===1?docs.find(d=>d.type===types[0])?.id||null:global||types.length?null:topic?(walletMatches.length===1?walletMatches[0].id:null):contextId||null;
   decision.resolvedCredentialId=resolved;
   if(decision.response)decision.response.contextId=resolved;
   return decision;

@@ -12,7 +12,11 @@ for(const base of bases){
   const r=await req('/api/credentials',null,session.token);assert.equal(r.status,200);const data=await r.json();assert.ok(data.documents.length);assert.ok(data.documents.every(d=>d.ownerId===owner));checks++;
  }
  const legal=await(await req('/api/assistant',{question:'Jak odnowić moje uprawnienia G1?'},martaToken)).json();assert.equal(legal.origin,'knowledge');assert.equal(legal.sources[0].id,'energy');checks++;
- const dates=await(await req('/api/assistant',{question:'Które moje dokumenty niedługo wygasną?'},martaToken)).json();assert.equal(dates.origin,'local');assert.equal(dates.table.rows.length,3);checks++;
+ const dates=await(await req('/api/assistant',{question:'Które moje dokumenty niedługo wygasną?'},martaToken)).json();assert.equal(dates.origin,'local');assert.equal(dates.table.rows.length,4);checks++;
+ const prepared=await req('/api/assistant/prepare',{question:'Które moje dokumenty niedługo wygasną?'},martaToken);assert.equal(prepared.status,200);assert.equal((await prepared.json()).origin,'local');checks++;
+ assert.equal((await req('/api/assistant/prepare',{question:'Jak odnowić?',credentialId:'jan-g3'},martaToken)).status,403);checks++;
+ assert.equal((await req('/api/assistant/prepare',{question:'Jak odnowić G1?'})).status,401);checks++;
+ const diagnostic=await req('/api/assistant/verification',{code:'400020'},martaToken);assert.equal(diagnostic.status,200);assert.match((await diagnostic.json()).requestId,/^[a-f0-9-]{36}$/);checks++;
  assert.equal((await req('/api/assistant',{question:'Jak odnowić?',credentialId:'jan-g3'},martaToken)).status,403);checks++;
  const js=await req('/api/i18n.js?lang=en');assert.equal(js.status,200);assert.ok((await js.text()).includes('window.I18N'));checks++;
  assert.equal((await req('/api/agent',{messages:[]})).status,410);checks++;

@@ -1,5 +1,6 @@
 import registry from '../data/credential-types.json' with { type: 'json' };
 import fixtures from '../data/demo-credentials.json' with { type: 'json' };
+import walletFixtures from '../data/demo-wallet.json' with { type: 'json' };
 
 export const CredentialTypeRegistry = registry;
 const marks={gun:'BR',hunting:'PZŁ',fishing:'KW',sailing:'ŻJ',motorboat:'SM',swimming:'KP',lifeguard:'RW',forklift:'WJ',platform:'PR',overhead:'SU',crane:'ŻR',fgas:'FG',excavator:'KO',loader:'ŁA',g1:'G1',g2:'G2',g3:'G3',drone:'BSP',diagnostician:'DS',instructor:'IN'};
@@ -49,6 +50,16 @@ export class NotificationService {
       return {id:`${d.id}:${d.expiresOn}:${threshold}`,credentialId:d.id,name:d.name,expiresOn:d.expiresOn,days:d.status.days,threshold,
         message:d.status.days<0?'Ważność dokumentu upłynęła. Sprawdź dalszą procedurę w szczegółach dokumentu.':'Sprawdź zasady odnowienia i termin złożenia wniosku.'};
     }).sort((a,b)=>a.days-b.days);
+  }
+}
+// Generated from the same original-wallet fields used by the interface.
+// Keep qualifications separate so their lists/counts still mean qualifications.
+export class WalletDocumentService {
+  constructor(mode='demo'){this.mode=mode;}
+  list(owner,day=warsawDay()){
+    if(this.mode!=='demo')throw Object.assign(new Error('Integracja portfela jest niedostępna.'),{status:503});
+    if(!PROFILE_IDS.includes(owner))throw Object.assign(new Error('Nieznany profil.'),{status:403});
+    return walletFixtures[owner].map(doc=>({...doc,status:statusOf(doc,day)}));
   }
 }
 export function filterCredentials(docs,{query='',category='',sort='name'}={}) {

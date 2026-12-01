@@ -7,6 +7,6 @@
   "rules": [{ "type": "Text", "globs": ["**/*.txt"], "fallthrough": true }],
   "keep_vars": true,
   "vars": { "DATA_MODE": "demo", "BIELIK_DAILY_LIMIT": "200", "REQUIRE_TURNSTILE": "true" },
-  "observability": { "enabled": false },
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": false } },
   "d1_databases": [{ "binding": "DB", "database_name": "mobywatel-technical", "database_id": "1b027e1a-b445-4376-b093-3428c97e373d", "migrations_dir": "migrations" }]
 }

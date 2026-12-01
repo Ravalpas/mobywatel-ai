@@ -96,7 +96,7 @@ test('pytanie o nieposiadany typ nie pokazuje cudzych ani innych uprawnień',()=
 });
 test('dane prawa jazdy nie są zastępowane datami nowych uprawnień',()=>{
   const d=localDecision('Kiedy moje prawo jazdy traci ważność?',service.list('marta',anchor,anchor),'marta-g1');
-  assert.ok(d.response.answer.includes('oryginalnym portfelu'));assert.equal(d.response.table,undefined);
+  assert.ok(d.response.answer.includes('Nie mam danych tego dokumentu'));assert.equal(d.response.table,undefined);
 });
 test('własny zakres i instytucja odpowiadają bez zewnętrznego modelu',()=>{
   const docs=service.list('marta',anchor,anchor);

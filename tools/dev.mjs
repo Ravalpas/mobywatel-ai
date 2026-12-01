@@ -5,11 +5,13 @@ import {spawn} from 'node:child_process';
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {createApi} from '../backend/api.mjs';
+import {syncWalletFixtures} from './sync-wallet.mjs';
 import {securityHeaders} from '../backend/security.mjs';
 import {loadEnvironment} from './load-env.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
+await syncWalletFixtures();
+const {createApi}=await import('../backend/api.mjs');
 const env=await loadEnvironment();env.SESSION_SECRET ||= randomBytes(32).toString('hex');
 await mkdir(resolve(root,'.runtime'),{recursive:true});
 const db=new DatabaseSync(resolve(root,'.runtime/usage.sqlite'));

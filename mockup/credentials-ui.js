@@ -1,7 +1,8 @@
-﻿/* Moje uprawnienia i Doradca Bielik – wspólna nawigacja oryginalnego prototypu. */
+/* Moje uprawnienia i Doradca Bielik – wspólna nawigacja oryginalnego prototypu. */
 (()=>{
  'use strict';
- const state={session:null,documents:[],notifications:[],pins:new Set(),read:new Set(),context:null,error:null,voice:false,today:null};
+ const state={session:null,documents:[],walletDocuments:[],notifications:[],pins:new Set(),read:new Set(),context:null,error:null,voice:false,today:null};
+ const allDocuments=()=>[...state.documents,...state.walletDocuments];
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=day=>day?day.split('-').reverse().join('.'):'Brak danych';
  const valid=d=>d.validity==='indefinite'?'Bezterminowo':d.expiresOn?fmt(d.expiresOn):'Brak danych o ważności';
@@ -70,13 +71,13 @@
    try{
      state.session=await api('/api/session',{owner:OS.id});const data=await api('/api/credentials');
      if(data.owner!==OS.id)throw new Error('Nieprawidłowy kontekst profilu. Odśwież sesję.');
-     Object.assign(state,{today:data.today,documents:data.documents,notifications:data.notifications});updateSummary();
+     Object.assign(state,{today:data.today,documents:data.documents,walletDocuments:data.walletDocuments||[],notifications:data.notifications});WalletDates.apply(OS,state.walletDocuments,state.today);updateSummary();
    }catch(e){state.error=e.message;launch.querySelector('.count').textContent='!';}
  })();
  async function fresh(){
    await ready;if(state.error||!state.session)return;
    const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-   if(day!==state.today){try{const data=await api('/api/credentials');Object.assign(state,{today:data.today,documents:data.documents,notifications:data.notifications});updateSummary();}catch(e){state.error=e.message;}}
+   if(day!==state.today){try{const data=await api('/api/credentials');Object.assign(state,{today:data.today,documents:data.documents,walletDocuments:data.walletDocuments||[],notifications:data.notifications});WalletDates.apply(OS,state.walletDocuments,state.today);updateSummary();}catch(e){state.error=e.message;}}
  }
  const loading='<div class="c-empty" role="status">Wczytuję dokumenty…</div>';
  const viewError=()=>`<div class="c-empty" role="status">${safe(state.error)}<div class="c-actions"><button class="c-button" id="c-reload">Odśwież sesję</button></div></div>`;
@@ -117,6 +118,8 @@
    return 'Przejrzyj zakres dokumentu i informacje instytucji wydającej.';
  }
  async function details(id){
+   const wallet=state.walletDocuments.find(d=>d.id===id);
+   if(wallet){if(panel.classList.contains('on'))close();openDoc(wallet.walletId);return;}
    if(currentView==='list'&&panel.classList.contains('on'))listScroll=panel.querySelector('.body').scrollTop;
    if(!panel.classList.contains('on'))detailBack=close;
    else if(currentView!=='detail')detailBack=currentView==='notifications'?notifications:list;
@@ -152,7 +155,7 @@
    const service=!!VIS?.serviceFlow;advisorTitle.textContent=service?'Szczegóły sprawy':'Doradca Bielik';
    input.placeholder=chatting?(service?'Wpisz uzupełnienie':'Napisz pytanie'):'Zapytaj wirtualnego doradcę';
    input.setAttribute('aria-label',service&&chatting?'Uzupełnienie sprawy':'Pytanie do wirtualnego doradcy');
-   const c=VIS,d=state.documents.find(d=>d.id===c?.credentialId);contextBar.hidden=!d;
+   const c=VIS,d=allDocuments().find(d=>d.id===c?.credentialId);contextBar.hidden=!d;
    if(d){contextBar.innerHTML=`<span><small>Rozmawiasz o dokumencie</small><button class="c-context-doc">${safe(d.name)}</button></span><button class="c-context-clear" aria-label="Zakończ rozmowę o tym dokumencie">×</button>`;contextBar.querySelector('.c-context-doc').onclick=()=>details(d.id);contextBar.querySelector('.c-context-clear').onclick=()=>{c.credentialId=null;syncAdvisor();announce('Możesz teraz zapytać o dowolne uprawnienie.');};}
    $('#composer').setAttribute('aria-busy',String(!!c?.bielikBusy));$('#composer .send').disabled=!!c?.bielikBusy;
    $('#homeBtn').setAttribute('aria-label',app.classList.contains('chatting')?'Wróć do dokumentów':'Ekran główny');
@@ -169,30 +172,49 @@
  function appendAnswer(data,box){
    const wrapper=document.createElement('div');wrapper.className='msg bot c-answer';wrapper.dataset.t='0';
    const title=data.origin==='bielik'?'Odpowiedź na podstawie źródeł':data.origin==='knowledge'?'Lokalna baza wiedzy · informacja urzędowa':'Informacja aplikacji';
-   wrapper.innerHTML=`<span class="c-origin">${title}</span><p>${safe(data.answer)}</p>${data.steps?.length?`<ol>${data.steps.map(s=>`<li>${safe(s)}</li>`).join('')}</ol>`:''}${data.table?`<div class="c-table-wrap" tabindex="0" role="region" aria-label="Zestawienie dokumentów"><table><thead><tr>${data.table.headers.map(h=>`<th scope="col">${safe(h)}</th>`).join('')}</tr></thead><tbody>${data.table.rows.map(row=>`<tr>${row.map((v,i)=>{const d=i===0&&state.documents.find(d=>d.name===v);return `<td>${d?`<button class="c-table-doc" data-doc="${safe(d.id)}">${safe(v)}</button>`:safe(v)}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`:''}${data.warning?`<p class="c-note">${safe(data.warning)}</p>`:''}${sourceHTML(data.sources||[])}${(data.documents||[]).map(d=>`<button class="c-button" data-select-doc="${safe(d.id)}">${safe(d.name)}</button>`).join('')}${(data.followUps||[]).map(q=>`<button class="c-button" data-q="${safe(q)}">${safe(q)}</button>`).join('')}`;
+   wrapper.innerHTML=`<span class="c-origin">${title}</span><p>${safe(data.answer)}</p>${data.steps?.length?`<ol>${data.steps.map(s=>`<li>${safe(s)}</li>`).join('')}</ol>`:''}${data.table?.rows?.length?`<div class="c-table-wrap" tabindex="0" role="region" aria-label="Zestawienie dokumentów"><table><thead><tr>${data.table.headers.map(h=>`<th scope="col">${safe(h)}</th>`).join('')}</tr></thead><tbody>${data.table.rows.map(row=>`<tr>${row.map((v,i)=>{const d=i===0&&allDocuments().find(d=>d.name===v);return `<td>${d?`<button class="c-table-doc" data-doc="${safe(d.id)}">${safe(v)}</button>`:safe(v)}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`:''}${data.warning?`<p class="c-note">${safe(data.warning)}</p>`:''}${sourceHTML(data.sources||[])}${(data.documents||[]).map(d=>`<button class="c-button" data-select-doc="${safe(d.id)}">${safe(d.name)}</button>`).join('')}${(data.followUps||[]).map(q=>`<button class="c-button" data-q="${safe(q)}">${safe(q)}</button>`).join('')}`;
    box.append(wrapper);wrapper.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>details(b.dataset.doc));
    wrapper.querySelectorAll('[data-select-doc]').forEach(b=>b.onclick=()=>{
-     const conversation=CONVS.find(c=>c.el===box),document=state.documents.find(d=>d.id===b.dataset.selectDoc);if(!conversation||!document||conversation.bielikBusy)return;
+     const conversation=CONVS.find(c=>c.el===box),document=allDocuments().find(d=>d.id===b.dataset.selectDoc);if(!conversation||!document||conversation.bielikBusy)return;
      if(VIS!==conversation)switchTo(conversation);conversation.credentialId=document.id;syncAdvisor();act(()=>{addUser(document.name);route(conversation.lastQuestion||'Jakie informacje dotyczą tego dokumentu?');});
    });
    wrapper.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q));return wrapper;
+ }
+ function verificationIssue(code){
+   const known=['110100','110110','110200','110600','110620','200100','200500','400020','400021','400070','script_load_failed','widget_timeout','widget_expired','widget_render_failed'];
+   const safeCode=known.includes(code)||typeof code==='string'&&/^(300|600)\d{3}$/.test(code)?code:'unknown';
+   console.warn({event:'assistant_turnstile_widget',code:safeCode});
+   // Only the code is sent: no question, token, widget key or personal data.
+   void api('/api/assistant/verification',{code:safeCode}).catch(()=>{});
  }
  async function botToken(info,box){
    if(!info.turnstileSiteKey)throw new Error('Weryfikacja jest chwilowo niedostępna. Spróbuj ponownie później.');
    if(!window.turnstile){
      if(!turnstileWait)turnstileWait=new Promise((resolve,reject)=>{
-       const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-       const failed=()=>{clearTimeout(timer);script.onload=null;script.onerror=null;script.remove();turnstileWait=null;reject(new Error('Nie udało się wczytać weryfikacji. Spróbuj ponownie.'));};
-       const timer=setTimeout(failed,10000);script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=failed;document.head.append(script);
+       // ready() is incompatible with async/defer; dynamically created scripts default to async.
+       const script=document.createElement('script');script.async=false;script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+       const failed=()=>{clearTimeout(timer);script.onload=null;script.onerror=null;script.remove();turnstileWait=null;verificationIssue('script_load_failed');reject(new Error('Nie udało się wczytać weryfikacji. Sprawdź połączenie i spróbuj ponownie.'));};
+       const timer=setTimeout(failed,15000);script.onload=()=>{if(typeof window.turnstile?.render!=='function'){failed();return;}clearTimeout(timer);resolve();};script.onerror=failed;document.head.append(script);
      });await turnstileWait;
    }
+   if(typeof window.turnstile?.ready==='function')await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>{verificationIssue('script_load_failed');reject(new Error('Nie udało się wczytać weryfikacji. Spróbuj ponownie.'));},15000);
+     try{window.turnstile.ready(()=>{clearTimeout(timer);resolve();});}catch{clearTimeout(timer);verificationIssue('widget_render_failed');reject(new Error('Weryfikacja jest chwilowo niedostępna. Spróbuj ponownie.'));}
+   });
    const div=document.createElement('div');div.className='turnstile-box';box.append(div);box.scrollTop=box.scrollHeight;
    return new Promise((resolve,reject)=>{
      let widget=null,done=false;
-     const finish=(err,token)=>{if(done)return;done=true;clearTimeout(timer);if(widget!==null)window.turnstile.remove(widget);div.remove();err?reject(err):resolve(token);};
-     const timer=setTimeout(()=>finish(new Error('Weryfikacja wygasła. Spróbuj ponownie.')),120000);
-     try{widget=window.turnstile.render(div,{sitekey:info.turnstileSiteKey,action:'assistant',callback:token=>finish(null,token),'error-callback':()=>finish(new Error('Nie udało się potwierdzić weryfikacji.')),'expired-callback':()=>finish(new Error('Weryfikacja wygasła.'))});}
-     catch{finish(new Error('Weryfikacja jest chwilowo niedostępna. Spróbuj ponownie.'));}
+     const cleanup=()=>{if(widget!==null){try{window.turnstile.remove(widget);}catch{}widget=null;}div.remove();};
+     const finish=(err,token)=>{if(done)return;done=true;clearTimeout(timer);cleanup();err?reject(err):resolve(token);};
+     const failed=code=>{if(done)return true;verificationIssue(code);finish(new Error(['110100','110110','110200','400020','400021','400070'].includes(code)?'Nie można teraz uruchomić weryfikacji bezpieczeństwa. Spróbuj ponownie później.':'Weryfikacja nie powiodła się. Spróbuj ponownie.'));return true;};
+     const timer=setTimeout(()=>failed('widget_timeout'),120000);
+     try{
+       widget=window.turnstile.render(div,{sitekey:info.turnstileSiteKey,action:'assistant',retry:'never','refresh-expired':'never',size:div.clientWidth<300?'compact':'normal',
+         callback:token=>{if(typeof token!=='string'||!token.trim()||token.length>2048){failed('widget_render_failed');return;}finish(null,token);},
+         'error-callback':failed,'expired-callback':()=>failed('widget_expired'),'timeout-callback':()=>failed('widget_timeout')});
+       // A callback can fire synchronously, before render returns the widget ID.
+       if(done)cleanup();
+     }catch{failed('widget_render_failed');}
    });
  }
  async function ask(question){
@@ -201,10 +223,16 @@
    c.bielikBusy=true;inflight++;syncAdvisor();
    const typing=document.createElement('div');typing.className='typing';typing.setAttribute('role','status');typing.setAttribute('aria-label','Doradca Bielik przygotowuje odpowiedź');typing.innerHTML='<i></i><i></i><i></i>';box.append(typing);end();
    try{
-     await ready;if(state.error)throw new Error(state.error);
-     const payload={question,credentialId:c.credentialId||undefined};let data;
-     try{data=await api('/api/assistant',payload);}
-     catch(e){if(e.code==='turnstile_required'||e.code==='turnstile_invalid'||/weryfikacj|botami/.test(e.message)){const info=await api('/api/health');data=await api('/api/assistant',{...payload,turnstileToken:await botToken(info,box)});}else throw e;}
+     await fresh();if(state.error)throw new Error(state.error);
+     const payload={question,credentialId:c.credentialId||undefined};
+     let data=await api('/api/assistant/prepare',payload);
+     if(!data.answer){
+       for(let attempt=0;attempt<2;attempt++){
+         const turnstileToken=data.verificationRequired?await botToken(data,box):undefined;
+         try{data=await api('/api/assistant',{...payload,turnstileToken});break;}
+         catch(e){if(attempt||!['turnstile_required','turnstile_invalid'].includes(e.code))throw e;data=await api('/api/assistant/prepare',payload);if(data.answer)break;}
+       }
+     }
      if(Object.hasOwn(data,'contextId')){c.credentialId=data.contextId;if(VIS===c)syncAdvisor();}
      appendAnswer(data,box);c.last=data.answer;c.t=Date.now();c.unread=c!==VIS;renderHist();
      if(voice&&state.voice)speakText((data.origin==='bielik'?'Doradca Bielik. ':'Informacja aplikacji. ')+data.answer+' '+(data.steps||[]).join(' '));
